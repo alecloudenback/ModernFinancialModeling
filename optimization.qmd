@@ -469,7 +469,7 @@ axislegend(ax)
 fig
 ```
 
-The swarm converges close to the valley ridge of the Rosenbrock function. Plotting both the surface and the swarm's best point makes it easy to sanity-check whether particles collapsed onto a plausible solution.
+The swarm converges to the global minimum at $(1, 1)$, which lies on the floor of the Rosenbrock function's curved valley. Plotting both the surface and the swarm's best point makes it easy to sanity-check whether particles collapsed onto a plausible solution.
 
 ##### Evolutionary Algorithm
 
@@ -612,16 +612,21 @@ n_init = 6
 x_init = sample(n_init, lb, ub, SobolSample())
 y_init = f.(x_init)
 
-# Kriging surrogate model
-krig = Kriging(x_init, y_init, lb, ub; p=1.9)
+# Kriging surrogate model; pass copies because the optimizer appends
+# each new evaluation to the surrogate's x and y vectors in place
+krig = Kriging(copy(x_init), copy(y_init), lb, ub; p=1.9)
 
 # Surrogate optimization loop (Expected Improvement)
 maxiters = 20
 num_new_samples = 200
-best_x, best_f = surrogate_optimize(
+best_x, best_f = surrogate_optimize!(
     f, EI(), lb, ub, krig, SobolSample();
     maxiters=maxiters, num_new_samples=num_new_samples
 )
+
+# Points the optimizer evaluated after the initial design
+x_added = krig.x[(n_init+1):end]
+y_added = krig.y[(n_init+1):end]
 
 # Plotting
 xs = collect(range(lb, ub, length=400))
@@ -641,9 +646,12 @@ lines!(ax, xs, ys_pred, color=:red, linestyle=:dash, linewidth=2,
     label="Kriging surrogate")
 # Initial samples
 scatter!(ax, x_init, y_init, color=:blue, markersize=10, label="Initial samples")
+# Points chosen by Expected Improvement
+scatter!(ax, x_added, y_added, color=:orange, marker=:utriangle, markersize=10,
+    label="EI-selected samples")
 # Best found point
 scatter!(ax, [best_x], [best_f], color=:green, markersize=12, label="Best found")
-axislegend(ax, position=:rb)
+axislegend(ax, position=:lt)
 fig
 ```
 
