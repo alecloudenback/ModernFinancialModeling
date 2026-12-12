@@ -145,7 +145,7 @@ println("Sequential access:")
 @btime sequential_sum($large_array)
 
 println("\nRandom access:")
-@btime random_sum($large_array, $shuffled_indices)
+@btime random_sum($large_array, $shuffled_indices);
 ```
 
 When the data is accessed in a linear order, it means that the computer can load chunks of data into the cache and it can operate on that cached data for several cycles before new data needs to be loaded into the cache. In contrast, when accessing the data randomly, then the cache frequently needs to be populated with a different set of bits from a completely different part of our array.
@@ -170,11 +170,27 @@ end
 
 When working with arrays, prefer accessing elements in column-major order (the default in Julia) to maximize spatial locality. This allows the CPU to prefetch data more effectively.
 
-You can see how summing up values across the first (column) dimension is faster than summing across rows, because column-major storage keeps column elements contiguous in memory:
+You can see the effect by summing every element of a matrix with two different loop orders. In the first, the inner loop walks down a column, reading elements that sit next to each other in memory. In the second, the inner loop walks across a row, so consecutive reads are 4,000 elements (32,000 bytes) apart. The matrix holds 16 million `Float64`s (128 MB), more than fits in the CPU caches; with a small matrix that fits entirely in cache, most of the difference disappears:
 
 ```{julia}
-@btime sum(arr, dims=1) setup = arr = rand(1000, 1000)
-@btime sum(arr, dims=2) setup = arr = rand(1000, 1000)
+function sum_by_column(A)
+    s = zero(eltype(A))
+    for j in axes(A, 2), i in axes(A, 1)   # inner loop over the row index i: contiguous
+        s += A[i, j]
+    end
+    s
+end
+
+function sum_by_row(A)
+    s = zero(eltype(A))
+    for i in axes(A, 1), j in axes(A, 2)   # inner loop over the column index j: strided
+        s += A[i, j]
+    end
+    s
+end
+
+@btime sum_by_column(arr) setup = arr = rand(4000, 4000)
+@btime sum_by_row(arr) setup = arr = rand(4000, 4000);
 ```
 
 ::: callout-note
@@ -251,8 +267,8 @@ function stable_example(array)
 end
 
 data = rand(1000)
-@btime unstable_example(data)
-@btime stable_example(data)
+@btime unstable_example($data)
+@btime stable_example($data);
 ```
 
 1.  Without a type given, `[]` will create a `Vector{Any}` which can contain elements of `Any` type which is flexible but requires runtime dispatch to determine correct behavior.
