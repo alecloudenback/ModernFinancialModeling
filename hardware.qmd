@@ -83,7 +83,7 @@ When a Monte Carlo engine allocates a new vector for every inner-loop step, it i
 
 #### Garbage Collector
 
-The **garbage collector**`\index{garbage collector}`{=latex} is a program that gets run to free up previously requested/allocated memory. It accomplishes this by keeping track of references to data in memory by section of your code. If a section of code is no longer reachable (e.g. inside a function that will never get called again, or a loop that ran earlier in the program but is now complete), then, periodically, the garbage collector will pause execution of the primary program in order to "sweep" the memory. This step marks the space as able to be reused by your program or the operating system.
+The **garbage collector**`\index{garbage collector}`{=latex} is a program that gets run to free up previously requested/allocated memory. It accomplishes this by keeping track of references to data in memory from your code. If data is no longer reachable (e.g. temporary data created inside a function or loop and no longer referenced after it finishes), then, periodically, the garbage collector will pause execution of the primary program in order to "sweep" the memory. This step marks the space as able to be reused by your program or the operating system.
 
 ::: callout-tip
 Julia uses a generational, stop-the-world garbage collector to reclaim heap memory that is no longer reachable by your program. Periodically, execution pauses briefly while the GC identifies unreachable objects and frees them. In performance-sensitive code, reducing heap allocations (e.g., by reusing buffers, working in-place, and writing type-stable code) minimizes GC pressure and improves throughput.
@@ -95,7 +95,7 @@ The processor reads cache lines (typically 64 bytes) from caches and moves the n
 
 Logical circuits (built from **transistors**`\index{transistors}`{=latex}) are arrangements of wires and switches that output a new electrical signal that varies depending on the input. From a collection of smaller building block gates (e.g. AND, OR, NOR, XOR) more complex operations can be built up[^hardware-1], into operations like addition, multiplication, division, etc. Electric impulses move the state of the program forward once per CPU cycle (controlled by a master "clock" ticking billions of times per second). CPU cycle speed is what's quoted for chip performance, e.g. when a CPU is advertised as 3.0 GHz (or 3 billion cycles per second).
 
-[^hardware-1]: In fact, only two logical gates are needed to reproduce all boolean logical gates: NAND (Not AND) and NOR gates can be composed to create AND, OR, NOR, etc. gates.
+[^hardware-1]: In fact, a single kind of logical gate is enough to reproduce all boolean logical gates: NAND (Not AND) gates alone, or NOR gates alone, can be composed to create AND, OR, NOT, etc. gates.
 
 The programmer (or compiler`\index{compiler}`{=latex}, if we are working in a higher level language like Julia) tells the CPU which instruction to run. The set of instructions that are valid for a given processor is called the Instruction Set Architecture, or ISA`\index{ISA (Instruction Set Architecture)}`{=latex}. In computer Assembly language (roughly one-level above directly manipulating the bits), the instructions are given names like `ADD`, `SUB`, `MUL`, `DIV`, and `MOV`. These instructions mirror the raw instruction that is part of the ISA.
 
@@ -138,7 +138,7 @@ Compilers are complex, hyper-optimized programs which turn your source code into
 |                                    |                                                                                                                                                                                                     | )                                                                                    |
 |                                    |                                                                                                                                                                                                     | ```                                                                                  |
 +------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------+
-| LLVM                               | Low-Level Virtual Machine language, which is a massively popular compiler used by languages like Julia and Rust. The core logic are the three lines with `add`, `add`, and `ret`.                   | ``` julia-repl                                                                       |
+| LLVM                               | Low-Level Virtual Machine language, which is a massively popular compiler used by languages like Julia and Rust. The core logic is the three lines with `add`, `add`, and `ret`.                    | ``` julia-repl                                                                       |
 |                                    |                                                                                                                                                                                                     | julia> @code_llvm myadd(1,2,3)                                                       |
 |                                    | Note that the `add` instruction is `add i64`, which means an addition operation of 64-bit integers.                                                                                                 | ;  @ REPL[7]:1 within `myadd`                                                        |
 |                                    |                                                                                                                                                                                                     | define i64 @julia_myadd_2022(i64 signext %0, i64 signext %1, i64 signext %2) #0 {    |
@@ -151,7 +151,7 @@ Compilers are complex, hyper-optimized programs which turn your source code into
 |                                    |                                                                                                                                                                                                     | }                                                                                    |
 |                                    |                                                                                                                                                                                                     | ```                                                                                  |
 +------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------+
-| Native                             | The final machine code output, specific to the target CPU architecture. This is at the same level as Assembly language. The core logic are the three lines beginning with `add`, `add`, and `ret`.  | ``` julia-repl                                                                       |
+| Native                             | The final machine code output, specific to the target CPU architecture. This is at the same level as Assembly language. The core logic is the three lines beginning with `add`, `add`, and `ret`.   | ``` julia-repl                                                                       |
 |                                    |                                                                                                                                                                                                     | julia> @code_native myadd(1,2,3)                                                     |
 |                                    | If we used floating point addition instead, the CPU instruction would be `fadd` instead of `add`.                                                                                                   |         .section        __TEXT,__text,regular,pure_instructions                      |
 |                                    |                                                                                                                                                                                                     |         .build_version macos, 14, 0                                                  |
@@ -171,7 +171,7 @@ Compilers are complex, hyper-optimized programs which turn your source code into
 : Part of the key to Julia's speed is to be able to compile down to a different, specialized version of the machine code depending on the types given to a function. As described in the table above, the instructions for adding floating-point numbers or integer numbers are different. Julia code can reflect that distinction by compiling a different method for each combination of input types. {#tbl-compiler-steps tbl-colwidths="[16,42,42]"}
 :::
 
-#### Increasing Complexity in Search of Performance
+### Increasing Complexity in Search of Performance
 
 Transistors are the building-block that creates the CPU and enables the physical process which governs the computations. For a very long time, the major source of improved computer performance was simply to make smaller transistors, allowing more of them to be packed together to create computer chips. This worked for many years and the propensity was for the transistor count to double about every two years. In this way, software performance improvements came as a side effect of the phenomenal scaling in hardware capability. However, raw single core performance and clock frequency (CPU cycle speed) dramatically flattened out starting a bit before the year 2010. This was due to the fact that transistor density has been starting to be limited by:
 
@@ -271,7 +271,7 @@ As introduced in @sec-hardware-processor, calculations on the CPU vary widely. F
 | $\mathrm{abs}(a)$      | `abs`          | 1.7                                          |
 +------------------------+----------------+----------------------------------------------+
 
-: Benchmarked runtime of Julia functions on Float64 arguments. These timings include function call overhead; raw CPU instruction latencies differ (e.g., hardware division is typically 10-20× slower than addition). The similar times for basic arithmetic reflect that these operations compile to single instructions where the benchmark overhead dominates. The key takeaway is the relative cost of transcendental functions like `^`, `exp`, and `log`. {#tbl-CPU-ops}
+: Benchmarked runtime of Julia functions on Float64 arguments. These timings include function call overhead; raw CPU instruction latencies differ (e.g., hardware division typically takes 10-20 cycles versus 3-4 for addition). The similar times for basic arithmetic reflect that these operations compile to single instructions where the benchmark overhead dominates. The key takeaway is the relative cost of transcendental functions like `^`, `exp`, and `log`. {#tbl-CPU-ops}
 
 ::: callout-tip
 One way to speed up financial models is to utilize techniques to avoid using the `^` operation, as it's one of the most expensive basic operations, but unfortunately is also one of the most common when dealing with rates and compounding.
@@ -279,8 +279,8 @@ One way to speed up financial models is to utilize techniques to avoid using the
 Some strategies:
 
 -   Instead of using interest rates which require exponentiation, utilize continuously compounded rates and use the `exp` and `log` functions instead.
-  - For small r, use `expm1` and `log1p` to improve accuracy:
-    - `expm1(x)` computes $\exp(x) - 1$ accurately for small $x$.
-    - `log1p(x)` computes $\log(1 + x)$ accurately for small $x$.
+    -   For small r, use `expm1` and `log1p` to improve accuracy:
+        -   `expm1(x)` computes $\exp(x) - 1$ accurately for small $x$.
+        -   `log1p(x)` computes $\log(1 + x)$ accurately for small $x$.
 -   Say you are running a monthly model with inputs that are annual rates. Before running through the 'hot loop', pre-compute the annual rates into a vector of monthly rates to avoid re-computing this transformation at the cell/seriatim level.
 :::

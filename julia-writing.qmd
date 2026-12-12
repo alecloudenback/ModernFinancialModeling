@@ -315,6 +315,7 @@ version = "2.1.0" # <3>
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 LoopVectorization = "bdcacae8-1622-11e9-2a5c-532679323890"
 Roots = "f2b01f46-fcfa-551c-844a-d8ac1e96c665"
+SPIRVIntrinsics = "71d1d633-e7e8-4a92-83a1-de8814b09ba8"
 
 [sources] # <5>
 SPIRVIntrinsics = {url = "https://github.com/JuliaGPU/OpenCL.jl", rev = "main", subdir = "lib/intrinsics"}
@@ -330,12 +331,12 @@ julia = "1.6"
 2.  A **UUID** is a unique identifier and can be created with Julia's `UUIDs` standard library.
 3.  The version follows Semantic Versioning ("SemVer") to convey to Pkg (and users!) information that ties a specific version to a specific code commit[^julia-writing-1].
 4.  The `deps` section records the name of direct dependencies and their UUIDs so that Julia can know which packages to grab in order to make your project run.
-5.  A `sources` section can be specified within `Project.toml` to indicate specific dependencies that are not available from a registry. You can specify a location (including locally on your computer), as well as sub-modules or specific branches. This is available with Julia 1.11 or later.
+5.  A `sources` section can be specified within `Project.toml` to indicate specific dependencies that are not available from a registry. You can specify a location (including locally on your computer), as well as subdirectories or specific branches. This is available with Julia 1.11 or later.
 6.  The `compat` section defines compatibility bounds for packages that can be enforced (via SemVer) to clarify which versions are allowed to be installed in case incompatibilities arise.
 
 [^julia-writing-1]: When registering a package to a repository, the repository will record the version indicated in the `Project.toml` file along with the git commit id of the package when it is registered.
 
-When you `instantiate` a project (see @sec-environments for more), Julia will essentially `add` the packages listed under `deps`, and will **resolve** the compatible versions, generally picking the highest version number for the packages so long as the `compat` section rules are not broken.
+When you `instantiate` a project without a `Manifest.toml` (see @sec-environments for more), Julia will essentially `add` the packages listed under `deps`, and will **resolve** the compatible versions, generally picking the highest version number for the packages so long as the `compat` section rules are not broken.
 
 When adding the dependencies, those packages themselves likely specify their own set of dependencies and Julia must resolve the entire **dependency graph** or **dependency tree** to allow your current project to work.
 
@@ -393,7 +394,7 @@ Since dependencies can vary between systems (Windows/Mac) and architectures (x86
 ::: callout-tip
 ## Artifacts
 
-Julia has a system called **artifacts** which allows specification of a location and hash (a cryptographic key) for data and binaries. The artifact system downloads files and verifies that their contents match the expected hash. This is designed for more permanent data and less end-user workflows, but we call it out here as another example where Julia takes steps to promote consistency and reproducibility.
+Julia has a system called **artifacts** which allows specification of a location and hash (a cryptographic fingerprint) for data and binaries. The artifact system downloads files and verifies that their contents match the expected hash. This is designed for more permanent data and less end-user workflows, but we call it out here as another example where Julia takes steps to promote consistency and reproducibility.
 
 For more on data workflows for the end-user, see @sec-software-principles.
 :::
@@ -471,11 +472,10 @@ end
 
 [PkgTemplates.jl](https://github.com/JuliaCI/PkgTemplates.jl)`\index{PkgTemplates.jl}`{=latex} is like `]generate` from Pkg.jl but provides a number of options to pre-configure the repository for things such as continuous integration, testing, and compatibility. If you are not yet making use of that more advanced functionality, the `]generate` method will work just fine for you.
 
-This will walk you through an interactive prompt to create a package in the desired folder. `~/.julia/dev` is a suggested location, but technically any folder will make do:
+This will walk you through an interactive prompt to create a package. By default the package is placed in `~/.julia/dev`, but technically any folder will make do (customize the `dir` keyword in the prompt to choose another one):
 
 ``` julia
 using PkgTemplates
-cd(expanduser("~/.julia/dev")) # `cd` does not expand `~` on its own
 Template(interactive=true)("MyPkg")
 ```
 
@@ -515,7 +515,7 @@ If you are modifying PkgA, then you might need to tell PkgB to use the developme
 
 1.  Create an outer environment where you want to run the packages for interactive use while developing (say `activate @mydevenv`).
 2.  `]dev PkgB` which will download the associated repository into `~/.julia/dev/PkgB`
-3.  Go into the environment `~/.julia/dev/PkgB` and tell that environment to use the development version of PkgA with `]dev PkgA` (assuming you are modifying PkgA also in the `~/.julia/dev/` folder)
+3.  Still in `@mydevenv`, tell that environment to use the development version of PkgA with `]dev PkgA` (assuming you are modifying PkgA also in the `~/.julia/dev/` folder). The active environment's manifest, not PkgB's own, decides which copy of PkgA gets loaded.
 
 Now, in the `@mydevenv` environment, when you load `PkgB` it will load the development version of `PkgA`.
 :::

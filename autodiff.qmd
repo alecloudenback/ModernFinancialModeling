@@ -93,11 +93,11 @@ $$
 f(x) = \exp(x)
 $$
 
-for this example we'll show the results of the three methods calculated at different values of $\epsilon$:
+for which we'll show the error of the central difference calculated at different values of $\epsilon$:
 
 ```{julia}
 #| label: fig-finite-diff-error
-#| fig-cap: "A log-log plot showing the absolute error of the finite differences. Further to the left, roundoff error dominates while further to the right, truncation error dominates."
+#| fig-cap: "A log-log plot showing the absolute error of the central finite difference. Further to the left, roundoff error dominates while further to the right, truncation error dominates."
 
 f(x) = exp(x)
 ϵ = 10 .^ (range(-16, stop=0, length=100))
@@ -128,7 +128,7 @@ The implications of this are that we need to often be careful about the choice o
 
 Additionally, when computing the finite difference we must evaluate the function multiple times to determine a single estimate of the derivative. When performing something like optimization, the process typically involves iteratively making many guesses requiring many evaluations of the approximate derivative. Further, the efficiency of the algorithm usually depends on the accuracy of computing the derivative!
 
-Despite the accuracy and computational overhead, finite differences can be very useful in many circumstances. However, a more appealing alternative approach will be covered next.
+Despite the accuracy issues and computational overhead, finite differences can be very useful in many circumstances. However, a more appealing alternative approach will be covered next.
 
 ## Automatic Differentiation
 
@@ -255,14 +255,14 @@ And finally, to put it all together in a more usable wrapper, we can define a fu
 derivative(f, x) = f(DualNumber(x, one(x))).b
 ```
 
-And then evaluating it on a more complex function like $f(x) = 5e^{sin(x)}+3x$ at $x = 0$, we would analytically derive $8$, which matches what we calculate next:
+And then evaluating it on a more complex function like $f(x) = 5e^{\sin(x)}+3x$ at $x = 0$, we would analytically derive $8$, which matches what we calculate next:
 
 ```{julia}
 f3(x) = 5 * exp(sin(x)) + 3x
 derivative(f3, 0)
 ```
 
-We have demonstrated that through the clever use of dual numbers and the chain rule that complex expressions can be automatically differentiated by a computer to an exact level, limited only by the same machine precision that applies to our primary function of interest as well.
+We have demonstrated that through the clever use of dual numbers and the chain rule, complex expressions can be automatically differentiated by a computer to an exact level, limited only by the same machine precision that applies to our primary function of interest as well.
 
 ::: callout-tip
 The demonstration above re-implements dual numbers for pedagogical purposes. In production code you would typically rely on `ForwardDiff.Dual` (from ForwardDiff.jl), which already provides these algebraic rules along with extensive coverage of transcendental functions.
@@ -286,7 +286,7 @@ using BenchmarkTools
 The dual number version takes somewhat longer than the plain function evaluation — but for this additional cost, we get both the function value *and* its exact derivative. This is typically less than twice the cost of the base evaluation alone. Compare this to finite differences, which require two or three separate function evaluations just to *approximate* the derivative. As the function gets more complex, the overhead does increase but is still generally preferred over finite differentiation. This advantage becomes more pronounced as we contemplate derivatives with respect to many variables at once or for higher-order derivatives.
 
 ::: callout-note
-In fact, it's largely due to the advances in applications of automatic differentiation that have led to the explosion of machine learning and artificial intelligence techniques in the 2010s/2020s. The "learning" process relies on solving parameter weights and would be too computationally expensive if using finite differences.
+In fact, it's largely the advances in applications of automatic differentiation that have led to the explosion of machine learning and artificial intelligence techniques in the 2010s/2020s. The "learning" process relies on solving parameter weights and would be too computationally expensive if using finite differences.
 
 These applications of AD in specialized C++ libraries underpin the libraries like PyTorch, TensorFlow, and Keras. These libraries specialize in allowing for AD on a limited subset of operations. Julia's available AD libraries are more general and can be applied to many more scenarios.
 :::

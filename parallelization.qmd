@@ -323,11 +323,11 @@ Parallelism occurs at many layers - hardware, operating system, language runtime
 
 Different threads being able to access the same memory is a double-edged sword. It is useful because we do not need to create multiple copies of the data in RAM or in the cache[^parallelization-2] and can improve the overall throughput of our usually memory-bandwidth-limited machines. The downside is that if we are mutating the shared data that our program relies upon, then our program may produce unintended results if the modification occurs carelessly. There are a couple of related issues to be aware of:
 
-[^parallelization-2]: There are some chips which do not have access to the same memory in a multi-threading context, and are known as non-uniform memory access (NUMA). These architectures work more like those in @sec-multi-device.
+[^parallelization-2]: There are some chips where not all cores have equally fast access to the same memory in a multi-threading context (a processor reaches its own local memory faster than memory attached to another processor), and this arrangement is known as non-uniform memory access (NUMA). In that respect, these architectures work more like those in @sec-multi-device.
 
 ##### Race Conditions
 
-The first issue is known as a **race condition**`\index{race condition}`{=latex}, which occurs when a block of memory has been read from or written to in an unintended order. For example, if we have two threads which are accumulating a sub-total, each process may read the running sub-total before the other thread has finished its update.
+The first issue is known as a **race condition**`\index{race condition}`{=latex}, which occurs when a block of memory has been read from or written to in an unintended order. For example, if we have two threads which are accumulating a sub-total, each thread may read the running sub-total before the other thread has finished its update.
 
 In the following example, we use the `Threads.@threads` to tell Julia to automatically distribute the work across threads.
 
@@ -499,7 +499,7 @@ There are essentially two types of GPU programming we will discuss here:
 
 A third approach would be to implement GPU code in a low-level vendor toolkit (such as C++ and associated CUDA libraries), but this approach will not be illustrated here.
 
-Julia has wonderful support for several of the primary vendors (at the time of writing, CUDA, Metal, OneAPI, and ROCm) via the [JuliaGPU organization](https://juliagpu.org). Installation of the required dependencies is also very straightforward and the interfaces at the array and generated kernel levels are very similar. The differences are obvious at the lower level vendor-API wrappers (which is the lower-level technique that will not be covered here).
+Julia has wonderful support for several of the primary vendors' platforms (at the time of writing, CUDA, Metal, oneAPI, and ROCm) via the [JuliaGPU organization](https://juliagpu.org). Installation of the required dependencies is also very straightforward and the interfaces at the array and generated kernel levels are very similar. The differences are obvious at the lower level vendor-API wrappers (which is the lower-level technique that will not be covered here).
 
 The benefit of the consistency of the higher level libraries we will use here is that examples written for one of the types of accelerators will be largely directly translatable to another. This is especially true for array programming, though less so for the kernel style as architecture-specific considerations often creep in[^parallelization-3].
 
@@ -548,7 +548,7 @@ discount_matrices_GPU = MtlArray(discount_matrices)
 
 1.  The function `calculate_present_values!` is written the same way as if we were just writing CPU code. Note that we are also passing a pre-allocated vector, `present_values` to store the result. This will allow us to isolate the performance of the computation, rather than including any overhead of allocating the array for the result.
 2.  The code is broadcasted across the first dimension so that the single set of cashflows is discounted for each scenario's discount vector.
-3.  Metal only supports 32-bit floating point (`Float32`) in GPU shaders. NVIDIA data center GPUs (A100, H100) have full-speed FP64; consumer GPUs (RTX series) have heavily throttled FP64 (often 1/64th the FP32 rate). For financial calculations requiring double precision, this is an important hardware consideration.
+3.  Metal does not support 64-bit floating point (`Float64`) in GPU shaders, so we use `Float32`. NVIDIA data center GPUs (A100, H100) have full-speed FP64; consumer GPUs (RTX series) have heavily throttled FP64 (often 1/64th the FP32 rate). For financial calculations requiring double precision, this is an important hardware consideration.
 4.  Using 100 thousand scenarios for this example.
 5.  `MtlArray(array)` will copy the array values to the GPU.
 6.  Note that the data still lives on the GPU and is of the `MtlMatrix` type (an alias for a 2-D `MtlArray`). Also note the `Metal.@sync`: GPU operations are launched asynchronously, so we must wait for the GPU to actually finish its work — without it, the benchmark would mostly measure the cost of *queueing* the work rather than performing it.
@@ -593,9 +593,7 @@ The GPU libraries in Julia abstract much of the low level programming typically 
 
 1.  How the GPU will iterate across different cores/threads.
 2.  How many threads to utilize, the optimal number depends on the shape of the computation (long vectors, multi-dimensional arrays), memory constraints, and hardware specifics.
-
--   GPU threads: Individual units of execution within a kernel. Each thread runs the same kernel code but operates on a different portion of the data.
-
+    -   GPU threads: Individual units of execution within a kernel. Each thread runs the same kernel code but operates on a different portion of the data.
 3.  How to chunk (group) the data to distribute the data to the different GPU threads
 
 Our strategy for the present values example will be to distribute the work such that different GPU threads are working on different scenarios. Within a scenario, the loop is a very familiar approach: initialize a subtotal to zero and then accumulate the calculated present values.
