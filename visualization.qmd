@@ -367,13 +367,17 @@ ax = Axis(
 
 grad = cgrad(:viridis)
 for feature in geo.features
-    coords = feature.geometry.coordinates[1][1]
-    xs = first.(coords)
-    ys = last.(coords)
     name = feature.properties[:name]
     val = df_states[df_states.name.==name, :value]
     color = isempty(val) ? :gray80 : get(grad, val[1])
-    poly!(ax, xs, ys, color=color, strokecolor=:white, strokewidth=0.5)
+    # Each state is a MultiPolygon (e.g., Michigan's two peninsulas),
+    # so draw every polygon, using its outer ring
+    for polygon in feature.geometry.coordinates
+        ring = polygon[1]
+        xs = first.(ring)
+        ys = last.(ring)
+        poly!(ax, xs, ys, color=color, strokecolor=:white, strokewidth=0.5)
+    end
 end
 hidespines!(ax);
 hidexdecorations!(ax);
