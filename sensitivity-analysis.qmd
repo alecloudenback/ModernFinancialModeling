@@ -203,26 +203,27 @@ The Sobol Indices are "ordered", the first order indices given by $S_i = \dfrac{
 ::: {.callout-note}
 ## Randomized quasi-Monte Carlo for design matrices
 
-Sobol sensitivity analysis requires multiple **independent** design matrices (A, B, and cross-matrices AB_i) so that the variance decomposition is unbiased. A plain deterministic Sobol sequence split across matrices shares the same underlying points, violating that independence assumption.
+Sobol estimators compare model runs on two base matrices, A and B, and on cross-matrices AB_i that take input $i$ from B and every other input from A. This only works if A and B behave like **independent** samples: a point in A must tell us nothing about the matching point in B.
 
-Passing `R = Shift()` to `SobolSample` applies a Cranley-Patterson rotation — a uniform random shift modulo 1 — to each matrix independently. This preserves the low-discrepancy spacing of the Sobol sequence while making each matrix a genuinely independent draw. Other randomization options such as `MatousekScramble` or `OwenScramble` also work but require additional parameters (`base`, `pad`).
+The code below draws one Sobol set in twice as many dimensions (2 × 3 = 6) and splits each point's coordinates between A and B, the standard construction for Sobol designs. Passing `R = Shift()` to `SobolSample` applies a Cranley-Patterson rotation — a uniform random shift modulo 1 — to the whole set, randomizing it while preserving its low-discrepancy spacing. By contrast, `generate_design_matrices` with `Shift()` shifts a single three-dimensional set twice, which makes B a constant offset of A. Other randomization options such as `MatousekScramble` or `OwenScramble` also work but require additional parameters (`base`, `pad`).
 :::
 
 ```{julia}
 using QuasiMonteCarlo, GlobalSensitivity
 
 # reserve @ year 1/2, interest rate ∈ [0.01, 0.05], prem ∈ [500, 1500]
-L, U = QuasiMonteCarlo.generate_design_matrices(
-    10_000,
-    [1, 0.01, 500],
-    [2, 0.05, 1500], SobolSample(R=Shift())
-)
-s = gsa(r1_wrt_r, Sobol(), L, U)
+lb, ub = [1, 0.01, 500], [2, 0.05, 1500]
+
+# one randomized Sobol set in 2 × 3 dimensions:
+# the first three coordinates form A, the last three form B
+X = QuasiMonteCarlo.sample(10_000, [lb; lb], [ub; ub], SobolSample(R=Shift()))
+A, B = X[1:3, :], X[4:6, :]
+s = gsa(r1_wrt_r, Sobol(), A, B)
 println(s.S1)
 println(s.ST)
 ```
 
-`S1` reports how much of the reserve variance comes from each input alone, while `ST` shows the total contribution including interaction terms. If rate and premium interact strongly, the gap `ST - S1` will be large, signaling non-linear cross-effects. Note that with small sample sizes, Sobol index estimates can occasionally fall outside the theoretical `[0, 1]` range; increasing the number of design-matrix samples improves the estimates.
+`S1` reports how much of the reserve variance comes from each input alone, while `ST` shows the total contribution including interaction terms. If rate and premium interact strongly, the gap `ST - S1` will be large, signaling non-linear cross-effects. Here the interest rate explains about 97% of the reserve variance, the premium about 2%, and the valuation year well under 1%. `S1` and `ST` are nearly identical for every input, so interactions add almost nothing over these ranges. These indices are sampling estimates, so small differences between `S1` and `ST` (in either direction) are noise. With small sample sizes, the estimates can even fall outside the theoretical `[0, 1]` range; increasing the number of design-matrix samples improves them.
 
 ### Morris Method
 
@@ -266,7 +267,7 @@ println(fast.S1)
 println(fast.ST)
 ```
 
-Interpretation mirrors Sobol: `S1` is the main effect and `ST` the total effect. Differences between Sobol and FAST estimates mostly reflect Monte Carlo noise; agreement across both methods boosts confidence in your ranking.
+Interpretation mirrors Sobol: `S1` is the main effect and `ST` the total effect. The FAST estimates land close to the Sobol ones and give the same ranking: the interest rate first by a wide margin, then the premium, then the valuation year. The small remaining gaps, such as FAST's somewhat higher total effect for the premium, come mostly from the approximations built into FAST rather than from sampling noise; agreement across both methods boosts confidence in your ranking.
 
 ### Automatic Differentiation
 
