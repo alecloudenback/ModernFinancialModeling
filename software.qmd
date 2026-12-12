@@ -268,14 +268,14 @@ Parameters:
 Returns:
 - The calculated bond price
 
-## Examples: # <2>
+# Examples # <2>
 
 ```julia-repl
 julia> calculate_bond_price(1000, 0.05, 10, 0.06)
 925.6126256977221
 ```
 
-## Extended help: # <3>
+# Extended help # <3>
 
 This function uses the following steps to calculate the bond price:
 1. Convert annual rates to semi-annual rates
@@ -347,7 +347,7 @@ Each snapshot, or **commit**`\index{commit}`{=latex}, stores a reference to the 
 Think of Git as a series of 'save points' in a video game. Each time you reach a milestone, you create a 'commit' - a snapshot of your entire project. If you make a mistake later, you can always reload a previous save point. 'Branches' are like alternate timelines, allowing you to experiment with new features without affecting your main saved game.
 :::
 
-Hashes indicate a verifiable snapshot of a codebase. For example, a full commit ID (a hash) `40f141303cec3d58879c493988b71c4e56d79b90` will *always* refer to a certain snapshot of the code, and if there is a mismatch in the git history between the contents of the repository and the commit's hash, then the git repository is corrupted and it will not function. A corrupted repository usually doesn't happen in practice, of course! You might see hashes shortened to the first several characters (e.g. `40f1413`) and in the following examples we'll shorten the hypothetical hashes to just three characters (e.g. `40f`).
+Hashes indicate a verifiable snapshot of a codebase. For example, a full commit ID (a hash) `40f141303cec3d58879c493988b71c4e56d79b90` will *always* refer to a certain snapshot of the code, and if there is a mismatch in the git history between the contents of the repository and the commit's hash, then the git repository is corrupted and it will not function. A corrupted repository usually doesn't happen in practice, of course! You might see hashes shortened to the first several characters (e.g. `40f1413`) and in the following examples we'll abbreviate the hypothetical hashes to just their last three characters (e.g. `...b90`).
 
 A codebase can be **branched**`\index{branch (Git)}`{=latex}, meaning that two different versions of the same codebase can be tracked and switched between. Git lends itself to many different workflows, but a common one is to designate a primary branch (call it `main`) and make modifications in a new, separate branch. This allows for non-linear and controlled changes to occur without potentially tainting the `main` branch. It's common practice to always have the `main` branch be a 'working' version of the code that can always 'run' for users, while branches contain works-in-progress or piecemeal changes that temporarily make the project unable to run.
 
@@ -378,7 +378,7 @@ A directory structure demonstrating where git data is stored and what content is
 Under the hood, the Git data stored inside the `.git/` includes things such as binary blobs, trees, commits, and tags. Blobs store file contents, trees represent directories, commits point to trees and parent commits, and tags provide human-readable names for specific commits. This structure allows Git to efficiently handle branching, merging, and maintaining project history.
 :::
 
-@tbl-git-workflow shows an example workflow for trying to fix an erroneous function `present_value` which was written as part of a hypothetical `FileXYZ.jl` file. This example is trivial, but in a larger project where a 'fix' or 'enhancement' may span many files and take several days or weeks to implement, this type of workflow becomes like a superpower compared to traditional, manual version control approaches. It sure beats an approach where you end up with filenames like `FileXYZ v23 July 2022 Final.jl`!
+@tbl-git-workflow shows an example workflow for trying to fix an erroneous present value function `pv` which was written as part of a hypothetical `FileXYZ.jl` file. This example is trivial, but in a larger project where a 'fix' or 'enhancement' may span many files and take several days or weeks to implement, this type of workflow becomes like a superpower compared to traditional, manual version control approaches. It sure beats an approach where you end up with filenames like `FileXYZ v23 July 2022 Final.jl`!
 
 ::: landscape
 \footnotesize
@@ -422,7 +422,7 @@ Under the hood, the Git data stored inside the `.git/` includes things such as b
 +-----------------------------------+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+-------------------------+
 | ``` julia                         | "                                         | Merge changes from other branch into the `main` branch, incorporating the corrected version of the code.\                  | `main`\                 |
 | function pv(rate,amount,time)     |                                           | \                                                                                                                          | (`...b90`)              |
-|     amount / (1+rate)^time        |                                           | **Git command:** `git merge fix_function`                                                                                  |                         |
+|     amount / (1+rate)^time        |                                           | **Git command:** `git merge --no-ff fix_function`                                                                          |                         |
 | end                               |                                           |                                                                                                                            |                         |
 | ```                               |                                           |                                                                                                                            |                         |
 +-----------------------------------+-------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+-------------------------+
@@ -438,17 +438,9 @@ main branch         :  ...58b       →   ...b90
 fix_function branch :  ...58b → ...6ac
 ```
 
+The `--no-ff` ("no fast-forward") flag tells Git to record a merge commit (`...b90`) even though `main` has not changed since `fix_function` was created. Without it, Git would simply fast-forward `main` to point at `...6ac`. Merging a pull request on GitHub creates a merge commit in the same way by default.
+
 The "staging" aspect will be explained next.
-
-### Change governance checklist
-
-Most teams wrap the branch workflow inside a pull-request (PR) or merge-request process. A typical cadence for an actuarial change is:
-
-1.  Open a PR from your feature branch with a concise summary (`fix: correct PV logic for monthly products`) and a link to the model-change ticket or associated GitHub Issue number.
-2.  Request a peer review so another actuary/developer confirms the implementation, assumptions, and data lineage.
-3.  Once tests are green and approvals recorded, merge the branch; the PR becomes part of the model-change audit trail.
-
-Writing clear commit messages (e.g., [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/))`\index{conventional commits}`{=latex} and using PR templates that ask for “risk assessment” or “validation evidence” makes it easy to satisfy SOX/CECL/Solvency documentation requirements without a separate Word document.
 
 #### Git Staging
 
@@ -508,17 +500,27 @@ Referencing @fig-pull-request, several elements are worth highlighting. In this 
 -   At the top of the screenshot, the title "Note that Quarto..." allows the author to summarize what is changed in the branch to be merged.
 -   The "Conversation" tab allows for additional details about the change to be discussed.
 -   In the top right, a `+1 -1 ■■□□□` is an indication of what's changed. In this case, a single line of code (documentation, really) was removed (`-1`) and replaced with another (`+1`)
--   Not shown in the @fig-pull-request, the "Files Changed" tab shows a file-by-file and line-by-line comparison of what has changed (see @fig-pr-diff).
+-   The "Files Changed" tab opens a file-by-file and line-by-line comparison of what has changed, which is not shown in @fig-pull-request (see @fig-pr-diff).
 -   The reviewer (user `MichaelHatherly`) is a collaborator with rights to modify the destination repository and has been assigned to review this change before merging it into the `main` branch.
 -   "CodeCoverage" was discussed above in testing, and in this case tests were automatically run when the PR was created, and the coverage indicates that there was no added bit of code that was untested.
 -   A section of "9 checks" that pass, which validated that tests within the repository still passed, on different combinations of operating systems and Julia versions. Additionally, the repository was checked to ensure that formatting conventions were followed.
 -   Additionally, there are a number of project management features not really showcased here. A few to note:
-    -   The cross-referencing to another related issue in a different repository (the reference to issue #156).
+    -   The cross-referencing to another related issue in the same repository (the reference to issue #156).
     -   Assignees (assigned doers), labels, milestones, and projects are all functionality to help keep track of codebase development.
 
 The features described here can take modelers many hours of time - testing, review of changes, sign-off tracking, etc. In this Git-based workflow, the process above happens frictionlessly and much of it is automated. This is such a powerful paradigm that it should be adopted within the financial industry and especially amongst modelers.
 
 ![A diff shows a file-by-file and line-by-line comparison of what has changed between commits in a codebase. Red indicates something was removed or changed, and green shows what replaced it. Note that even within a line, there's extra green highlighting to show the newly added text while the unchanged text remains a lighter shade.](images/Diff.png){#fig-pr-diff}
+
+#### Change governance checklist
+
+Most teams wrap the branch workflow inside a pull-request (PR) or merge-request process. A typical cadence for an actuarial change is:
+
+1.  Open a PR from your feature branch with a concise summary (`fix: correct PV logic for monthly products`) and a link to the model-change ticket or associated GitHub Issue number.
+2.  Request a peer review so another actuary/developer confirms the implementation, assumptions, and data lineage.
+3.  Once tests are green and approvals recorded, merge the branch; the PR becomes part of the model-change audit trail.
+
+Writing clear commit messages (e.g., [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/))`\index{conventional commits}`{=latex} and using PR templates that ask for “risk assessment” or “validation evidence” makes it easy to satisfy SOX/CECL/Solvency documentation requirements without a separate Word document.
 
 #### Continuous integration (CI)
 
@@ -728,7 +730,7 @@ using Pkg.Artifacts
 table_dir = artifact"mort.soa.org" # <1>
 ```
 
-1.  artifact"..." is a string macro, which is a special syntax for macros that interact with strings. `md"..."` is another example, specifying that the content of the string is Markdown content.
+1.  `artifact"..."` is a string macro, which is a special syntax for macros that interact with strings. `md"..."` is another example, specifying that the content of the string is Markdown content.
 
 As opposed to something like this:
 

@@ -187,11 +187,11 @@ $$
 \end{aligned}
 $$
 
-$\mu$ = prior (implied) returns from the market equilibrium.
-$P$ = matrix encoding which assets your views are on.
-$Q$ = your views (expected returns for specific portfolios).
-$\Omega$ = uncertainty (covariance) of your views.
-$\tau$ = scaling factor for the prior covariance (usually small, like 0.025).
+- $\mu$ = prior (implied) returns from the market equilibrium.
+- $P$ = matrix encoding which assets your views are on.
+- $Q$ = your views (expected returns for specific portfolios).
+- $\Omega$ = uncertainty (covariance) of your views.
+- $\tau$ = scaling factor for the prior covariance (usually small, like 0.025).
 
 ```{julia}
 using JuMP, Ipopt, LinearAlgebra
@@ -286,7 +286,7 @@ for (i, wᵢ) in enumerate(w_rp)
 end
 ```
 
-Each asset contributes one third of total portfolio variance at the optimum, a hallmark of risk parity construction. Compared with the minimum-variance allocation, the solution spreads weight more evenly because it penalizes large disparities in marginal risk contributions.
+Each asset contributes one third of total portfolio variance at the optimum, a hallmark of risk parity construction. Compared with the minimum-variance allocation, the solution spreads weight more evenly because it penalizes large disparities in risk contributions.
 
 ::: callout-tip
 The helper `eps()` in the formulation avoids dividing by zero when the portfolio variance is extremely small. In production code you would replace this with an explicit numerical tolerance.
@@ -410,9 +410,9 @@ Comparing the allocations highlights how each methodology encodes a different bu
 ## Key Takeaways
 
 - Always start with clean inputs: align expected returns, covariances, and capital charges to the same horizon and currency before optimizing.
-- Quadratic programs (mean-variance, risk parity, Black-Litterman) are convex and deterministic; use them to benchmark more exotic heuristics.
+- Quadratic programs (mean-variance, Black-Litterman) are convex and deterministic; use them to benchmark more exotic heuristics.
 - Adjust expected returns for regulatory or internal capital costs when comparing portfolios with very different risk profiles.
-- Non-linear objectives (Sharpe, robust formulations) often require interior-point solvers; provide good initial guesses and check convergence diagnostics.
+- Non-linear objectives (Sharpe, risk parity, robust formulations) often require interior-point solvers; provide good initial guesses and check convergence diagnostics.
 - Communicate results via efficient frontier plots and side-by-side weight tables so stakeholders understand why recommendations differ.
 
 ## Practical considerations
@@ -433,7 +433,7 @@ In traditional portfolio optimization, fractional purchases of assets refer to t
 
 In portfolio optimization, a penalty factor for a large volume of assets typically refers to a mechanism or adjustment applied to the optimization process to mitigate the potential biases or challenges that arise when dealing with a large number of assets. This concept is particularly relevant in the context of mean-variance optimization and other optimization frameworks where computational efficiency and practical portfolio management considerations come into play. Too many assets may have the following issues.
 
-- Dimensionality. As the number of assets (or dimensions) increases in a portfolio, traditional optimization methods may become computationally intensive or prone to overfitting. This is because the complexity of the optimization problem grows exponentially with the number of assets.
+- Dimensionality. As the number of assets (or dimensions) increases in a portfolio, traditional optimization methods may become computationally intensive or prone to overfitting. This is because the number of covariance entries to estimate grows quadratically with the number of assets.
 
 - Sparsity and concentration. In practice, not all assets may contribute equally to portfolio performance. Some assets may have negligible impact on the overall portfolio characteristics (such as risk or return) due to low weights or correlations with other assets.
 

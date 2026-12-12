@@ -34,7 +34,7 @@ $$
 Where
 
 $$
-\text{Discount Factor}_t = \prod^t{\frac{1}{1+\text{Discount Rate}_i}}
+\text{Discount Factor}_t = \prod_{i=1}^t{\frac{1}{1+\text{Discount Rate}_i}}
 $$
 
 ```{julia}
@@ -67,9 +67,9 @@ let
 end
 ```
 
-1.  Declare variables to keep track of the discount rate and running total for the present value `pv`
+1.  Declare variables to keep track of the discount factor and running total for the present value `pv`
 2.  Loop over the length of the cashflow vector.
-3.  At each step of the loop, look up (via index `i`), update the discount factor to account for the prevailing rate, and add the discounted cashflow to the running total present value.
+3.  At each step of the loop, look up the rate and cashflow (via index `i`), update the discount factor to account for the prevailing rate, and add the discounted cashflow to the running total present value.
 
 This style is simple, digestible, and clear. If we were performing the calculation by hand, it would likely follow a pattern very similar to this. Look up the first cashflow and discount rate, compute a discount factor, and subtotal the value. Repeat for the next set of values.
 
@@ -95,7 +95,7 @@ Lazy evaluation`\index{lazy evaluation}`{=latex}: the call `eachindex(cf_bond)` 
 
 An analogy is that we can write the "set of all numbers from 1 to 100" without writing out each of the 100 numbers, but we are referring to the same thing. In practice, this means we can iterate over scenario paths, coupon dates, or bucketized tenors without allocating temporary arrays, which keeps the garbage collector quiet during valuation runs.
 
-An example of operating on a lazy iterator, is that we could find the largest index:
+An example of operating on a lazy iterator is that we could find the largest index:
 
 ```{julia}
 maximum(eachindex(cf_bond)) # operates without materializing all the indices
@@ -409,15 +409,15 @@ end
 ```
 
 ::: callout-note
-For `accumulate` and `reduce`, an important, optional value is the `init` (an optional keyword argument), which is the initial value to start the accumulation or reduction. For common operations this **identity element** is already predefined. For example, for `+` the identity is `0` while for `*` it is `1`. The identity element $e$ is the one where for a given binary operation $\bigodot$, that $x \bigodot e = x$.
+For `accumulate` and `reduce`, an important, optional value is the `init` (an optional keyword argument), which is the initial value to start the accumulation or reduction. For common operations this **identity element** is already predefined. For example, for `+` the identity is `0` while for `*` it is `1`. The identity element $e$ is the one where, for a given binary operation $\odot$, $x \odot e = e \odot x = x$.
 
-Another example is string concatenation. In Julia, two strings are concatenated with `*` (like in mathematics, $a * b$ is also written as $ab$). The identity element for strings where the binary operation $\bigodot = *$ is `""`. For example:
+Another example is string concatenation. In Julia, two strings are concatenated with `*` (like in mathematics, $a * b$ is also written as $ab$). The identity element for strings where the binary operation $\odot = *$ is `""`. For example:
 
 ```{julia}
 accumulate(*, ["a", "b", "c"], init="")
 ```
 
-*This is a taste of a branch of mathematics known as Category Theory, a very rich subject but largely beyond the immediate scope of this book. The category theoretical term for sets of elements that work with the binary operator and identity elements as described above is a **monoid**. There will not be a quiz on this trivia.*
+*This is a taste of a branch of mathematics known as Category Theory, a very rich subject but largely beyond the immediate scope of this book. The category theoretical term for sets of elements that work with an associative binary operator and identity elements as described above is a **monoid**. There will not be a quiz on this trivia.*
 :::
 
 ### `reduce`
@@ -511,7 +511,7 @@ Contrast this example with the earlier imperative styles:
 -   This functional approach is more concise.
 -   The functions used are more descriptive and obvious (once familiar with them, of course!).
 -   There is no state that the user/programmer keeps track of.
--   The compiler is able to potentially optimize the code, as it can deduce that certain operations are associative.
+-   The compiler is able to potentially optimize the code, as it can assume that the reduction operation is associative.
 
 This completes the example of using a functional approach to determine the present value of bond cashflows.
 
@@ -546,7 +546,7 @@ end
 
 #### `do` Syntax for Function Arguments
 
-In more complex situations such as with multiple collections or multi-line logic, there is a clearer syntax that is often used. `do` is a reserved keyword in Julia that creates an anonymous function and passes it as the first argument to a function like `map`. For example, this (terrible) code which decides if a number is prime. The anonymous function requires a `begin` block since the logic of the function is extended into multiple lines.
+In more complex situations such as with multiple collections or multi-line logic, there is a clearer syntax that is often used. `do` is a reserved keyword in Julia that creates an anonymous function and passes it as the first argument to a function like `map`. For example, consider this (terrible) code which decides if a number is prime. The anonymous function requires a `begin` block since the logic of the function is extended into multiple lines.
 
 ```{julia}
 map(x -> begin
@@ -738,7 +738,7 @@ end
 
 1.  Add a terminating condition, that if we have no more cashflows then return the accumulated value.
 2.  Decrement the discount factor as we step forward in time.
-3.  Take the prior accumulated value and add the first value in the given cashflows.
+3.  Take the prior accumulated value and add the discounted first value in the given cashflows.
 4.  Pass the remaining subset of the cashflow vector, the running total, and the current discount factor to the next call of the recursive function.
 
 And an example of its use:
