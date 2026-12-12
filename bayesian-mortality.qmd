@@ -44,6 +44,9 @@ using DataFramesMeta
 using LinearAlgebra
 using CairoMakie
 using StatsBase
+using Random
+
+Random.seed!(1234) # make the simulated data and the MCMC draws reproducible
 ```
 
 ```{julia}
@@ -234,12 +237,14 @@ end
 During sampling, NUTS uses gradient-based proposals that can explore extreme parameter values. For example, a large `b` may cause `exp(b * age)` to overflow, producing a `NaN` hazard rate. Since `Binomial(n, p)` requires `0 ≤ p ≤ 1`, passing an invalid value would throw a `DomainError`. The guard clause handles this by calling `Turing.@addlogprob! -Inf`, which sets the log-density to negative infinity and tells the sampler to reject that proposal. This is the idiomatic Turing.jl pattern for enforcing domain constraints that arise from complex likelihood computations.
 :::
 
-We combine the model with the data and sample from the posterior using a similar call as before:
+We combine the model with the data and sample from the posterior using a similar call as before. This time we also give each chain a plausible starting point with `initial_params`. Turing's default initialization can start a chain at values of `a` and `b` so large that the hazard saturates near $1/k$ at every age, far from the data; from there NUTS can adapt to a tiny step size, and the chain barely moves.
 
 ```{julia}
 m2 = mortality2(data.att_age, data.exposures, data.deaths)
 
-chain2 = sample(m2, NUTS(), MCMCThreads(), 400, num_chains)
+init2 = InitFromParams((a=1e-4, b=0.1, k=1.5))
+chain2 = sample(m2, NUTS(), MCMCThreads(), 400, num_chains;
+    initial_params=fill(init2, num_chains))
 ```
 
 ### Plotting samples from the posterior
@@ -310,7 +315,9 @@ end
 n_risk_levels = length(unique(data2.risk_level))
 m3 = mortality3(data2.att_age, data2.exposures, data2.risk_level, data2.deaths, n_risk_levels)
 
-chain3 = sample(m3, NUTS(), 1000)
+# Start from plausible values, as in the parametric model
+init3 = InitFromParams((b=0.1, ā=1e-4, a=fill(1e-4, n_risk_levels), k=1.5))
+chain3 = sample(m3, NUTS(), 1000; initial_params=init3)
 
 summarystats(chain3)
 ```
@@ -384,7 +391,8 @@ end
 
 m4 = mortality4(data2.att_age, data2.exposures, data2.risk_level, data2.deaths, n_risk_levels)
 
-chain4 = sample(m4, NUTS(), 1000)
+init4 = InitFromParams((b=0.1, ā=1e-4, a=fill(1e-4, n_risk_levels), c=0.01, k=1.5))
+chain4 = sample(m4, NUTS(), 1000; initial_params=init4)
 ```
 
 ```{julia}
@@ -401,7 +409,7 @@ let
         data2.fraction,
         markersize=data_weight,
         alpha=0.5,
-        color=data2.risk_level,
+        color=[(colors[c], 0.7) for c in data2.risk_level],
         label="Experience data point",
         axis=(
             xlabel="age",
