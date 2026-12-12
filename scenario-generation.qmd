@@ -268,10 +268,10 @@ function hull_white_theta_timevar_sigma(years, prices, σt; a::Float64)
     f0(t) = -DataInterpolations.derivative(interp_logP, t)
     df0(t) = -DataInterpolations.derivative(interp_logP, t, 2)
 
-    # Precompute Δs_j (left Riemann widths).
+    # Precompute Δs_j = years[j] - years[j-1] (right-endpoint Riemann widths).
     # assumes years[1] == 0 or handles first width as years[1].
     Δs = Vector{Float64}(undef, length(years))
-    Δs[1] = years[1] # if years[1]==0 this is zero; else left interval from 0
+    Δs[1] = years[1] # if years[1]==0 this is zero; else the interval [0, years[1]]
     for j in 2:length(years)
         Δs[j] = years[j] - years[j-1]
     end
@@ -280,21 +280,20 @@ function hull_white_theta_timevar_sigma(years, prices, σt; a::Float64)
     I = zeros(length(years))
     for i in 1:length(years)
         ti = years[i]
-        s = 0.0
         acc = 0.0
-        # left Riemann: use sigma at s = years[j] for 
-        # interval [years[j], years[j+1])
+        # right-endpoint Riemann sum: use sigma at s = years[j] for
+        # interval [years[j-1], years[j]]
         for j in 1:i
             sj = years[j]
-            # width Δs[j] approximates length of
-            # [sj, sj+1) (or [0, years[1]] for j=1)
+            # width Δs[j] is the length of
+            # [years[j-1], sj] (or [0, years[1]] for j=1)
             w = Δs[j]
             if w <= 0
                 # if grid is pure points (years[1]==0 and Δs[1]==0),
                 # skip zero-width
                 continue
             end
-            # integrand evaluated at left point sj
+            # integrand evaluated at right endpoint sj
             integrand = exp(-2a * (ti - sj)) * (σt[j]^2)
             acc += integrand * w
         end
@@ -321,7 +320,8 @@ let
     # sinusoidal time-varying sigma
     σt = 0.008 .+ 0.004 .* sin.(0.5 .* years)
     θt, f0, df0 = hull_white_theta_timevar_sigma(years, prices, σt; a=a)
-    r0 = 0.03 # initial short rate
+    # initial short rate must equal f(0,0) for the paths to reproduce the curve
+    r0 = f0(0.0)
     nsim = 1000 # number of simulated paths
 
     # Preallocate
@@ -486,9 +486,11 @@ let
     rng = MersenneTwister(1234)
 
     # GARCH(1,1) parameters
-    ω = 0.01 # Constant term
+    # Constant term; long-run daily variance ω / (1 - α₁ - β₁) = 1e-4,
+    # i.e., about 1% daily (16% annualized) volatility
+    ω = 1e-5
     α₁ = 0.1 # Coefficient for lagged squared returns
-    β₁ = 0.8 # Coefficient for lagged conditional volatility
+    β₁ = 0.8 # Coefficient for lagged conditional variance
     @assert α₁ + β₁ < 1 "Stationarity requires α₁ + β₁ < 1"
 
     # Number of time steps and simulations
@@ -513,7 +515,7 @@ let
     f = Figure()
     ax = Axis(
         f[1, 1],
-        xlabel="Trading days", ylabel="Volatility",
+        xlabel="Trading days", ylabel="Daily volatility",
         title="GARCH(1, 1) conditional volatility"
     )
     band!(ax, collect(ti), p05, p95, color=(:steelblue, 0.2), label="5th–95th percentile")
