@@ -29,6 +29,7 @@ using JuMP, HiGHS              # portfolio optimization
 using LinearAlgebra            # math
 using BenchmarkTools           # benchmarking
 using OhMyThreads              # multi-threading
+using Random                   # reproducible random draws
 ```
 
 ## Interest Rate Curve Setup
@@ -177,6 +178,7 @@ In production ALM runs, one may typically evaluate hundreds of thousands of in-f
 We model a large portfolio of these annuities with random tenors:
 
 ```{julia}
+Random.seed!(1234)
 liabilities = map(1:100_000) do i
     tenor = rand(1:20)
     DeferredAnnuity(tenor, par_yield(c, tenor, 12))
@@ -253,7 +255,7 @@ With an upward-sloping yield curve, without a surrender charge or market value a
 
 Rather than approximating derivatives through finite differences, autodiff computes exact values, gradients, and Hessians. The concepts and background are covered in @sec-autodiff.
 
-The `value_gradient_and_hessian` function returns the present value, key rate durations (gradient), and convexities (Hessian diagonal) for the entire liability portfolio. We compute similar derivatives for each potential asset.
+The `value_gradient_and_hessian` function returns the present value, key rate durations (gradient), and convexities (Hessian) for the entire liability portfolio. We compute similar derivatives for each potential asset.
 
 ```{julia}
 vgh_liab = let
@@ -301,6 +303,7 @@ let
 
     @show gradient(dynamic,AutoForwardDiff(),zero_rates) |> sum
     @show gradient(static,AutoForwardDiff(),zero_rates) |> sum
+    nothing
 end
 ```
 
@@ -312,20 +315,23 @@ The third element of `vgh_liab` is the Hessian matrix, containing all second par
 vgh_liab[3]
 ```
 
-This matrix captures the convexity`\index{convexity}`{=latex} characteristics of the liability portfolio. The diagonal elements represent "key rate convexities"`\index{key rate duration}`{=latex}`\index{duration!key rate}`{=latex}—how much the duration at each key rate changes as that specific rate moves:
+This matrix captures the convexity`\index{convexity}`{=latex} characteristics of the liability portfolio. The diagonal elements represent "key rate convexities"`\index{key rate duration}`{=latex}`\index{duration!key rate}`{=latex}—how much the duration at each key rate changes as that specific rate moves. The off-diagonal elements show cross-convexities—how the sensitivity to one key rate changes when a different key rate moves.
+
+A parallel shift moves every key rate at once, so its second-order effect picks up the cross-convexities as well as the diagonal. Just as the dollar duration is the sum of the gradient, the total dollar convexity is the sum of *all* the elements of the Hessian ($\mathbf{1}^T H \mathbf{1}$), not just its diagonal:
 
 ```{julia}
-@show diag(vgh_liab[3])
-@show sum(diag(vgh_liab[3]))  # Total dollar convexity
+@show diag(vgh_liab[3])  # key rate convexities
+@show sum(vgh_liab[3])   # total dollar convexity (parallel shift)
+nothing
 ```
 
 Like duration, we can convert dollar convexity to percentage convexity by dividing by the portfolio value:
 
 ```{julia}
-sum(diag(vgh_liab[3])) / vgh_liab[1]
+sum(vgh_liab[3]) / vgh_liab[1]
 ```
 
-The off-diagonal elements show cross-convexities—how the sensitivity to one key rate changes when a different key rate moves. For most portfolios, these cross-terms are smaller than the diagonal terms but can be significant for complex instruments.
+For this portfolio the cross-terms are far from negligible: several are larger in magnitude than the diagonal entry in the same row, and summing only the diagonal would overstate the parallel-shift convexity by roughly a factor of three. The cross-terms come from policyholder behavior. Each interpolated discount factor is a linear combination of the key-rate discount factors, and each of those depends on only one rate, so fixed cashflows (like the bonds below) have no cross-convexity on this curve. The surrender rate, however, responds nonlinearly to a market rate that compares discount factors at two points on the curve, and that ties the key rates together.
 
 This convexity measurement is also dynamic, capturing how the surrender behavior changes the second-order interest rate sensitivity:
 
@@ -338,8 +344,8 @@ let
         mapreduce(cf -> c(cf.time) * cf.amount,+,cfs)
     end
 
-    a = hessian(dynamic,AutoForwardDiff(),zero_rates) |> diag |> sum
-    b = hessian(static,AutoForwardDiff(),zero_rates) |> diag |> sum
+    a = hessian(dynamic,AutoForwardDiff(),zero_rates) |> sum
+    b = hessian(static,AutoForwardDiff(),zero_rates) |> sum
 
     a, b
 end
@@ -664,7 +670,7 @@ end;
 2. We unroll two iterations of the loop so that the compiler can use the calculated result to determine the type of the output container.
 3. We use `setindex!!` from BangBang to efficiently update the output vector and its type.
 
-Using this technique, we can see that we achieve a significant speedup (less than half the runtime) from the earlier version due to improving the type stability of the code:
+Using this technique, we can see that we achieve a significant speedup (about half the runtime) from the earlier version due to improving the type stability of the code:
 
 ```{julia}
 f = z -> annuities(z, liabilities)
