@@ -749,48 +749,51 @@ window.Quarto = {
 <li>type of insurance product offered</li>
 </ul>
 <p>The example data will start with only the risk classification above.</p>
-<div id="55698499" class="cell" data-execution_count="2">
+<div id="7b8fcb07" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">MortalityTables</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Turing</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DataFramesMeta</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">CairoMakie</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">StatsBase</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">StatsBase</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Random</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">Random</span>.<span class="fu">seed!</span>(<span class="fl">1234</span>) <span class="co"># make the simulated data and the MCMC draws reproducible</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="d41ad1ef" class="cell" data-execution_count="3">
+<div id="12258c5b" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">10_000</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>inforce <span class="op">=</span> [(issue_age<span class="op">=</span><span class="fu">rand</span>(<span class="fl">30</span><span class="op">:</span><span class="fl">70</span>), risk_level<span class="op">=</span><span class="fu">rand</span>(<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>)) for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
 <pre><code>10000-element Vector{@NamedTuple{issue_age::Int64, risk_level::Int64}}:
- (issue_age = 43, risk_level = 1)
- (issue_age = 67, risk_level = 3)
+ (issue_age = 43, risk_level = 2)
+ (issue_age = 38, risk_level = 3)
+ (issue_age = 44, risk_level = 2)
+ (issue_age = 69, risk_level = 3)
+ (issue_age = 50, risk_level = 3)
+ (issue_age = 53, risk_level = 3)
  (issue_age = 30, risk_level = 1)
- (issue_age = 68, risk_level = 3)
- (issue_age = 35, risk_level = 1)
- (issue_age = 63, risk_level = 1)
- (issue_age = 46, risk_level = 3)
- (issue_age = 51, risk_level = 2)
- (issue_age = 52, risk_level = 3)
- (issue_age = 66, risk_level = 2)
- (issue_age = 58, risk_level = 1)
- (issue_age = 63, risk_level = 3)
- (issue_age = 43, risk_level = 1)
- ⋮
- (issue_age = 69, risk_level = 1)
- (issue_age = 38, risk_level = 1)
- (issue_age = 30, risk_level = 2)
  (issue_age = 48, risk_level = 3)
- (issue_age = 57, risk_level = 1)
- (issue_age = 60, risk_level = 1)
- (issue_age = 38, risk_level = 1)
- (issue_age = 68, risk_level = 3)
- (issue_age = 59, risk_level = 3)
- (issue_age = 32, risk_level = 3)
- (issue_age = 37, risk_level = 1)
- (issue_age = 32, risk_level = 2)</code></pre>
+ (issue_age = 69, risk_level = 2)
+ (issue_age = 70, risk_level = 3)
+ (issue_age = 34, risk_level = 2)
+ (issue_age = 53, risk_level = 1)
+ (issue_age = 55, risk_level = 1)
+ ⋮
+ (issue_age = 42, risk_level = 3)
+ (issue_age = 56, risk_level = 3)
+ (issue_age = 46, risk_level = 3)
+ (issue_age = 36, risk_level = 2)
+ (issue_age = 52, risk_level = 2)
+ (issue_age = 45, risk_level = 2)
+ (issue_age = 61, risk_level = 3)
+ (issue_age = 64, risk_level = 2)
+ (issue_age = 43, risk_level = 1)
+ (issue_age = 50, risk_level = 2)
+ (issue_age = 53, risk_level = 3)
+ (issue_age = 50, risk_level = 3)</code></pre>
 </div>
 </div>
-<div id="47180f23" class="cell" data-execution_count="4">
+<div id="8256c4d5" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tbl_name <span class="op">=</span> <span class="st">"2001 VBT Residual Standard Select and Ultimate - Male Nonsmoker, ANB"</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>base_table <span class="op">=</span> MortalityTables.<span class="fu">table</span>(tbl_name)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -804,7 +807,7 @@ window.Quarto = {
 <pre><code>tabular_mortality (generic function with 1 method)</code></pre>
 </div>
 </div>
-<div id="9fd3f6e9" class="cell" data-execution_count="5">
+<div id="865f7e64" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="st">Simulate mortality outcomes for a portfolio of policies.</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">Returns a DataFrame with one row per policy-year exposure.</span></span>
@@ -892,7 +895,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -901,7 +904,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -910,16 +913,16 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0105263</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">4</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">31</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -928,7 +931,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">31</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -937,7 +940,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">31</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
+<td style="text-align: right;">94</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -946,7 +949,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -955,7 +958,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -964,7 +967,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
+<td style="text-align: right;">94</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -973,7 +976,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">33</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -982,7 +985,7 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">33</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -991,16 +994,16 @@ window.Quarto = {
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">33</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0106383</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">13</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">34</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.0</td>
 </tr>
@@ -1018,108 +1021,108 @@ window.Quarto = {
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">71</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.0113636</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.0487805</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">605</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">71</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0.0394737</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.0273973</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">606</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">71</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.0246914</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.015625</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">607</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">87</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.045977</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0128205</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">608</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">73</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0.0410959</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.084507</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">609</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">79</td>
+<td style="text-align: right;">63</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">0.0253165</td>
+<td style="text-align: right;">0.031746</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">610</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">73</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">83</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">0.0722892</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.012987</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">611</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">73</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">70</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.0285714</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.0769231</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">612</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">73</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">61</td>
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">0.0649351</td>
+<td style="text-align: right;">0.0819672</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">613</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">74</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0.038961</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.0526316</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">614</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">74</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">68</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.0147059</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.0666667</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">615</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">74</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.0277778</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0</td>
 </tr>
 </tbody>
 </table>
@@ -1136,7 +1139,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 \text{deaths} &amp;\sim \text{Binomial}(n, q)
 \end{aligned}
 \]</span></p>
-<div id="a3c5be20" class="cell" data-execution_count="6">
+<div id="6650396a" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@model</span> <span class="kw">function</span> <span class="fu">mortality</span>(exposures, deaths)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    q <span class="op">~</span> <span class="fu">Beta</span>(<span class="fl">1</span>, <span class="fl">1</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Observe the death count for each age group</span></span>
@@ -1147,13 +1150,13 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>m1 <span class="op">=</span> <span class="fu">mortality</span>(data.exposures, data.deaths)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
-<pre><code>DynamicPPL.Model{typeof(mortality), (:exposures, :deaths), (), (), Tuple{Vector{Int64}, Vector{Int64}}, Tuple{}, DynamicPPL.DefaultContext, false}(Main.mortality, (exposures = [231, 231, 231, 231, 231, 256, 256, 255, 255, 254  …  246, 241, 231, 223, 219, 253, 245, 239, 230, 217], deaths = [0, 0, 0, 0, 0, 0, 1, 0, 1, 0  …  5, 10, 8, 4, 8, 8, 6, 9, 13, 6]), NamedTuple(), DynamicPPL.DefaultContext())</code></pre>
+<pre><code>DynamicPPL.Model{typeof(mortality), (:exposures, :deaths), (), (), Tuple{Vector{Int64}, Vector{Int64}}, Tuple{}, DynamicPPL.DefaultContext, false}(Main.mortality, (exposures = [251, 250, 250, 250, 249, 242, 240, 240, 240, 240  …  261, 257, 253, 249, 240, 222, 219, 212, 203, 192], deaths = [1, 0, 0, 1, 0, 2, 0, 0, 0, 0  …  4, 4, 4, 9, 7, 3, 7, 9, 11, 8]), NamedTuple(), DynamicPPL.DefaultContext())</code></pre>
 </div>
 </div>
 <section id="sampling-from-the-posterior" class="level3" data-number="31.3.1">
 <h3 data-number="31.3.1" class="anchored" data-anchor-id="sampling-from-the-posterior"><span class="header-section-number">31.3.1</span> Sampling from the posterior</h3>
 <p>We use a No-U-Turn-Sampler (NUTS) technique to sample multiple chains at once:</p>
-<div id="00e1f090" class="cell" data-execution_count="7">
+<div id="21213017" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>num_chains <span class="op">=</span> <span class="fl">4</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>chain <span class="op">=</span> <span class="fu">sample</span>(m1, <span class="fu">NUTS</span>(), <span class="fu">MCMCThreads</span>(), <span class="fl">400</span>, num_chains)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
@@ -1176,16 +1179,16 @@ q &amp;\sim \text{Beta}(1,1) \\
 </div>
 </div>
 <p>Here, we have asked for the outcomes to be modeled via a single parameter for the population. We see that the posterior distribution of <span class="math inline">\(q\)</span> is very close to the overall population mortality rate:</p>
-<div id="3a469b30" class="cell" data-execution_count="8">
+<div id="3515dc3e" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Posterior mean of q should be close to the pooled fraction</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>(posterior_mean_q<span class="op">=</span><span class="fu">mean</span>(chain[<span class="op">:</span>q]), pooled_fraction<span class="op">=</span><span class="fu">sum</span>(data.deaths) <span class="op">/</span> <span class="fu">sum</span>(data.exposures))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
-<pre><code>(posterior_mean_q = 0.007951668571004317, pooled_fraction = 0.007932321674916823)</code></pre>
+<pre><code>(posterior_mean_q = 0.007839006515833562, pooled_fraction = 0.007830726472318585)</code></pre>
 </div>
 </div>
 <p>However, we can see that the sampling of possible posterior parameters doesn’t really fit the data very well since our model was so simplified. The lines represent the posterior binomial probability.</p>
 <p>This is saying that for the observed data, if there really is just a single probability <code>q</code> that governs the true process that came up with the data, there’s a pretty narrow range of values it could possibly be:</p>
-<div id="74c9f5e1" class="cell" data-execution_count="9">
+<div id="608c8210" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    data_weight <span class="op">=</span> <span class="fu">sqrt</span>.(data.exposures) <span class="op">/</span> <span class="fl">2</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> <span class="fu">Figure</span>()</span>
@@ -1225,10 +1228,10 @@ q &amp;\sim \text{Beta}(1,1) \\
 </section>
 <section id="parametric-model" class="level2" data-number="31.4">
 <h2 data-number="31.4" class="anchored" data-anchor-id="parametric-model"><span class="header-section-number">31.4</span> 2. Parametric model</h2>
-<p>In this example, we utilize a <a href="https://juliaactuary.github.io/MortalityTables.jl/stable/ParametricMortalityModels/#MortalityTables.MakehamBeard">MakehamBeard</a> parameterization because it’s already very similar in form to a <a href="https://en.wikipedia.org/wiki/Logistic_function">logistic function</a>. This is important because our desired output is a probability (i.e., the probability of a death at a given age), so the value must be constrained to be in the interval between zero and one.</p>
+<p>In this example, we utilize a <a href="https://juliaactuary.github.io/MortalityTables.jl/stable/ParametricMortalityModels/#MortalityTables.MakehamBeard-ParametricMortalityModels">MakehamBeard</a> parameterization because it’s already very similar in form to a <a href="https://en.wikipedia.org/wiki/Logistic_function">logistic function</a>. This is important because our desired output is a probability (i.e., the probability of a death at a given age), so the value must be constrained to be in the interval between zero and one.</p>
 <p>The <strong>prior</strong> distributions for <code>a</code>, <code>b</code>, and <code>k</code> are chosen to constrain the hazard (mortality) rate to be between zero and one (<code>c</code> is fixed at zero in this model; it becomes a sampled parameter in the final model below).</p>
 <p>This isn’t an ideal parameterization (e.g.&nbsp;we aren’t including information about the select underwriting period), but is an example of utilizing Bayesian techniques on life experience data.</p>
-<div id="5caf937b" class="cell" data-execution_count="10">
+<div id="9c903815" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@model</span> <span class="kw">function</span> <span class="fu">mortality2</span>(ages, exposures, deaths)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    a <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">0.1</span>)</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    b <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">0.1</span>)</span>
@@ -1265,11 +1268,13 @@ q &amp;\sim \text{Beta}(1,1) \\
 <p>During sampling, NUTS uses gradient-based proposals that can explore extreme parameter values. For example, a large <code>b</code> may cause <code>exp(b * age)</code> to overflow, producing a <code>NaN</code> hazard rate. Since <code>Binomial(n, p)</code> requires <code>0 ≤ p ≤ 1</code>, passing an invalid value would throw a <code>DomainError</code>. The guard clause handles this by calling <code>Turing.@addlogprob! -Inf</code>, which sets the log-density to negative infinity and tells the sampler to reject that proposal. This is the idiomatic Turing.jl pattern for enforcing domain constraints that arise from complex likelihood computations.</p>
 </div>
 </div>
-<p>We combine the model with the data and sample from the posterior using a similar call as before:</p>
-<div id="65c95640" class="cell" data-execution_count="11">
+<p>We combine the model with the data and sample from the posterior using a similar call as before. This time we also give each chain a plausible starting point with <code>initial_params</code>. Turing’s default initialization can start a chain at values of <code>a</code> and <code>b</code> so large that the hazard saturates near <span class="math inline">\(1/k\)</span> at every age, far from the data; from there NUTS can adapt to a tiny step size, and the chain barely moves.</p>
+<div id="3c446782" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> <span class="fu">mortality2</span>(data.att_age, data.exposures, data.deaths)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>chain2 <span class="op">=</span> <span class="fu">sample</span>(m2, <span class="fu">NUTS</span>(), <span class="fu">MCMCThreads</span>(), <span class="fl">400</span>, num_chains)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>init2 <span class="op">=</span> <span class="fu">InitFromParams</span>((a<span class="op">=</span><span class="fl">1e-4</span>, b<span class="op">=</span><span class="fl">0.1</span>, k<span class="op">=</span><span class="fl">1.5</span>))</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>chain2 <span class="op">=</span> <span class="fu">sample</span>(m2, <span class="fu">NUTS</span>(), <span class="fu">MCMCThreads</span>(), <span class="fl">400</span>, num_chains;</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    initial_params<span class="op">=</span><span class="fu">fill</span>(init2, num_chains))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-bright-black-fg">╭─</span><span class="ansi-bold">FlexiChain (400 iterations, 4 chains)</span><span class="ansi-bright-black-fg"> ───────────────────────────────────────</span><span class="ansi-bright-black-fg">╮</span>
@@ -1292,7 +1297,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <section id="plotting-samples-from-the-posterior" class="level3" data-number="31.4.1">
 <h3 data-number="31.4.1" class="anchored" data-anchor-id="plotting-samples-from-the-posterior"><span class="header-section-number">31.4.1</span> Plotting samples from the posterior</h3>
 <p>We can see that the sampling of possible posterior parameters fits the data well:</p>
-<div id="b5597407" class="cell" data-execution_count="12">
+<div id="fff03e28" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    data_weight <span class="op">=</span> <span class="fu">sqrt</span>.(data.exposures) <span class="op">/</span> <span class="fl">2</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> <span class="fu">Figure</span>()</span>
@@ -1339,7 +1344,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <section id="multi-level-model" class="level2" data-number="31.5">
 <h2 data-number="31.5" class="anchored" data-anchor-id="multi-level-model"><span class="header-section-number">31.5</span> 3. Multi-level model</h2>
 <p>This model extends the prior to create a multi-level model. Each risk class (<code>risk_level</code>) gets its own <span class="math inline">\(a\)</span> parameter in the <code>MakehamBeard</code> model. The prior for <span class="math inline">\(a_i\)</span> is determined by the hyper-parameter <span class="math inline">\(\bar{a}\)</span>.</p>
-<div id="57a1b17f" class="cell" data-execution_count="13">
+<div id="7d097f81" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@model</span> <span class="kw">function</span> <span class="fu">mortality3</span>(ages, exposures, risk_levels, deaths, n_risk_levels)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    b <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">0.1</span>)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    ā <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">0.1</span>)</span>
@@ -1362,9 +1367,11 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>n_risk_levels <span class="op">=</span> <span class="fu">length</span>(<span class="fu">unique</span>(data2.risk_level))</span>
 <span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>m3 <span class="op">=</span> <span class="fu">mortality3</span>(data2.att_age, data2.exposures, data2.risk_level, data2.deaths, n_risk_levels)</span>
 <span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>chain3 <span class="op">=</span> <span class="fu">sample</span>(m3, <span class="fu">NUTS</span>(), <span class="fl">1000</span>)</span>
-<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a><span class="fu">summarystats</span>(chain3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Start from plausible values, as in the parametric model</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>init3 <span class="op">=</span> <span class="fu">InitFromParams</span>((b<span class="op">=</span><span class="fl">0.1</span>, ā<span class="op">=</span><span class="fl">1e-4</span>, a<span class="op">=</span><span class="fu">fill</span>(<span class="fl">1e-4</span>, n_risk_levels), k<span class="op">=</span><span class="fl">1.5</span>))</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>chain3 <span class="op">=</span> <span class="fu">sample</span>(m3, <span class="fu">NUTS</span>(), <span class="fl">1000</span>; initial_params<span class="op">=</span>init3)</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a><span class="fu">summarystats</span>(chain3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="14">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-bright-black-fg">╭─</span><span class="ansi-bold">FlexiSummary (9 statistics)</span><span class="ansi-bright-black-fg"> ─────────────────────────────────────────────────</span><span class="ansi-bright-black-fg">╮</span>
@@ -1383,17 +1390,17 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span class="ansi-bright-black-fg">│</span>                                                                              <span class="ansi-bright-black-fg">│</span>
 <span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">Summary</span>                                                                      <span class="ansi-bright-black-fg">│</span>
 <span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">  param</span><span class="ansi-bold">    mean</span><span class="ansi-bold">     std</span><span class="ansi-bold">    mcse</span><span class="ansi-bold">  ess_bulk</span><span class="ansi-bold">  ess_tail</span><span class="ansi-bold">    rhat</span><span class="ansi-bold">      q5</span><span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
-<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">      b</span>  4.8239  0.0002  0.0001    3.7195   21.1839  1.6339  4.8236<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
-<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">      ā</span>  0.7550  0.0000  0.0000   10.5756   20.3236  1.0798  0.7550<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
-<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">   a[1]</span>  1.5925  0.0001  0.0000    2.5889   22.1047  2.0531  1.5924<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
-<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">   a[2]</span>  2.4170  0.0001  0.0001    2.4599   13.3781  2.0539  2.4169<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
-<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">   a[3]</span>  0.6748  0.0000  0.0000    2.6350   26.7112  1.9214  0.6748<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
-<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">      k</span>  1.1493  0.0000  0.0000    6.4504   16.8189  1.0637  1.1493<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
+<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">      b</span>  0.0980  0.0064  0.0004  283.9783  279.3383  1.0001  0.0878<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
+<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">      ā</span>  0.0001  0.0001  0.0000  430.4053  558.4709  1.0060  0.0000<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
+<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">   a[1]</span>  0.0000  0.0000  0.0000  280.9187  289.7239  0.9997  0.0000<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
+<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">   a[2]</span>  0.0000  0.0000  0.0000  288.1385  260.8003  1.0001  0.0000<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
+<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">   a[3]</span>  0.0000  0.0000  0.0000  293.5055  266.8729  1.0004  0.0000<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
+<span class="ansi-bright-black-fg">│</span> <span class="ansi-bold">      k</span>  1.9498  0.9246  0.0433  300.1005  228.0953  1.0021  1.0586<span class="ansi-bright-black-fg">  …</span>       <span class="ansi-bright-black-fg">│</span>
 <span class="ansi-bright-black-fg">╰──────────────────────────────────────────────────────────────────────────────╯</span></pre>
 </div>
 </div>
 </div>
-<div id="a6c5d27d" class="cell" data-execution_count="14">
+<div id="2a797a37" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> Makie.<span class="fu">wong_colors</span>()</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    data_weight <span class="op">=</span> <span class="fu">sqrt</span>.(data2.exposures)</span>
@@ -1445,7 +1452,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <section id="handling-non-unit-exposures" class="level2" data-number="31.6">
 <h2 data-number="31.6" class="anchored" data-anchor-id="handling-non-unit-exposures"><span class="header-section-number">31.6</span> Handling non-unit exposures</h2>
 <p>The key is to use the Poisson distribution, which is a limiting approximation to the Binomial distribution:</p>
-<div id="8f1fe6f3" class="cell" data-execution_count="15">
+<div id="c14bcbe5" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@model</span> <span class="kw">function</span> <span class="fu">mortality4</span>(ages, exposures, risk_levels, deaths, n_risk_levels)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    b <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">0.1</span>)</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    ā <span class="op">~</span> <span class="fu">Exponential</span>(<span class="fl">0.1</span>)</span>
@@ -1467,7 +1474,8 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>m4 <span class="op">=</span> <span class="fu">mortality4</span>(data2.att_age, data2.exposures, data2.risk_level, data2.deaths, n_risk_levels)</span>
 <span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>chain4 <span class="op">=</span> <span class="fu">sample</span>(m4, <span class="fu">NUTS</span>(), <span class="fl">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>init4 <span class="op">=</span> <span class="fu">InitFromParams</span>((b<span class="op">=</span><span class="fl">0.1</span>, ā<span class="op">=</span><span class="fl">1e-4</span>, a<span class="op">=</span><span class="fu">fill</span>(<span class="fl">1e-4</span>, n_risk_levels), c<span class="op">=</span><span class="fl">0.01</span>, k<span class="op">=</span><span class="fl">1.5</span>))</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>chain4 <span class="op">=</span> <span class="fu">sample</span>(m4, <span class="fu">NUTS</span>(), <span class="fl">1000</span>; initial_params<span class="op">=</span>init4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="16">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-bright-black-fg">╭─</span><span class="ansi-bold">FlexiChain (1000 iterations, 1 chain)</span><span class="ansi-bright-black-fg"> ───────────────────────────────────────</span><span class="ansi-bright-black-fg">╮</span>
@@ -1488,7 +1496,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 </div>
 </div>
 </div>
-<div id="0f28e93e" class="cell" data-execution_count="16">
+<div id="d293416d" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract posterior means for risk factors and compute relative factors</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>risk_factors4 <span class="op">=</span> [<span class="fu">mean</span>(chain4[<span class="pp">@varname</span>(a[f])]) for f <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Risk factors relative to standard (level 2): "</span>, risk_factors4 <span class="op">./</span> risk_factors4[<span class="fl">2</span>])</span>
@@ -1502,7 +1510,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>        data2.fraction,</span>
 <span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        markersize<span class="op">=</span>data_weight,</span>
 <span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span>data2.risk_level,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span>[(colors[c], <span class="fl">0.7</span>) for c <span class="kw">in</span> data2.risk_level],</span>
 <span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="st">"Experience data point"</span>,</span>
 <span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>        axis<span class="op">=</span>(</span>
 <span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>            xlabel<span class="op">=</span><span class="st">"age"</span>,</span>
@@ -1533,7 +1541,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a>    p</span>
 <span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Risk factors relative to standard (level 2): [0.8663552552791414, 1.0, 1.9008056839792784]</code></pre>
+<pre><code>Risk factors relative to standard (level 2): [0.6026380013545218, 1.0, 1.2370992952364785]</code></pre>
 </div>
 <div class="cell-output cell-output-display" data-execution_count="17">
 <div>
@@ -1548,7 +1556,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <h2 data-number="31.7" class="anchored" data-anchor-id="model-predictions"><span class="header-section-number">31.7</span> Model Predictions</h2>
 <p>We can generate predictive estimates by passing a vector of <code>missing</code> in place of the outcome variables and then calling <code>predict</code>.</p>
 <p>We get a table of values where each row is the prediction implied by the corresponding chain sample, and the columns are the predicted value for each of the outcomes in our original dataset.</p>
-<div id="546644a7" class="cell" data-execution_count="17">
+<div id="2b5eac80" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create model with missing deaths to generate predictions</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>pred_model <span class="op">=</span> <span class="fu">mortality4</span>(</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    data2.att_age,</span>
@@ -1560,7 +1568,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>preds <span class="op">=</span> <span class="fu">predict</span>(pred_model, chain4; include_all<span class="op">=</span><span class="cn">false</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Averaging the predictions across the chain samples gives the posterior-mean predicted deaths for each row of the data, which we can compare directly with the observed counts:</p>
-<div id="556c8c13" class="cell" data-execution_count="18">
+<div id="4fa3cbe6" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>predicted_deaths <span class="op">=</span> [<span class="fu">mean</span>(preds[<span class="pp">@varname</span>(deaths[i])]) for i <span class="kw">in</span> <span class="fu">eachindex</span>(data2.deaths)]</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="pp">@transform</span>(<span class="fu">select</span>(data2, <span class="op">:</span>att_age, <span class="op">:</span>risk_level, <span class="op">:</span>exposures, <span class="op">:</span>deaths),</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span>predicted_deaths <span class="op">=</span> <span class="fu">round</span>.(predicted_deaths; digits<span class="op">=</span><span class="fl">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1590,7 +1598,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">1</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1598,7 +1606,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">2</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1606,15 +1614,15 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">3</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">0.1</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">4</td>
 <td style="text-align: right;">31</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1622,7 +1630,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">5</td>
 <td style="text-align: right;">31</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1630,7 +1638,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">6</td>
 <td style="text-align: right;">31</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
+<td style="text-align: right;">94</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1638,7 +1646,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">7</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1646,7 +1654,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">8</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1654,15 +1662,15 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">9</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
+<td style="text-align: right;">94</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.2</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">10</td>
 <td style="text-align: right;">33</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1670,7 +1678,7 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">11</td>
 <td style="text-align: right;">33</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1678,15 +1686,15 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">12</td>
 <td style="text-align: right;">33</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">80</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">0.1</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">13</td>
 <td style="text-align: right;">34</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">80</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.1</td>
 </tr>
@@ -1702,97 +1710,97 @@ q &amp;\sim \text{Beta}(1,1) \\
 <td class="rowLabel" style="text-align: right; font-weight: bold;">604</td>
 <td style="text-align: right;">71</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.5</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">605</td>
 <td style="text-align: right;">71</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2.2</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">606</td>
 <td style="text-align: right;">71</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">3.1</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.4</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">607</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">87</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">1.8</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.7</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">608</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">73</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2.3</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">609</td>
 <td style="text-align: right;">72</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">79</td>
+<td style="text-align: right;">63</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">3.4</td>
+<td style="text-align: right;">2.7</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">610</td>
 <td style="text-align: right;">73</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">83</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.8</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">611</td>
 <td style="text-align: right;">73</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">70</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.5</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">612</td>
 <td style="text-align: right;">73</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">77</td>
+<td style="text-align: right;">61</td>
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">3.6</td>
+<td style="text-align: right;">2.8</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">613</td>
 <td style="text-align: right;">74</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">77</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.0</td>
 </tr>
 <tr class="dataRow odd">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">614</td>
 <td style="text-align: right;">74</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">68</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.5</td>
 </tr>
 <tr class="dataRow even">
 <td class="rowLabel" style="text-align: right; font-weight: bold;">615</td>
 <td style="text-align: right;">74</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">3.7</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.9</td>
 </tr>
 </tbody>
 </table>

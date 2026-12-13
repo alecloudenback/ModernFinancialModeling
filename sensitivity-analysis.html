@@ -930,28 +930,29 @@ Var(Y) = \sum_{i=1}^{d}V_i + \sum_{i&lt;j}^{d}V_{ij} + ... + V_{1,2,...,d}
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Sobol sensitivity analysis requires multiple <strong>independent</strong> design matrices (A, B, and cross-matrices AB_i) so that the variance decomposition is unbiased. A plain deterministic Sobol sequence split across matrices shares the same underlying points, violating that independence assumption.</p>
-<p>Passing <code>R = Shift()</code> to <code>SobolSample</code> applies a Cranley-Patterson rotation — a uniform random shift modulo 1 — to each matrix independently. This preserves the low-discrepancy spacing of the Sobol sequence while making each matrix a genuinely independent draw. Other randomization options such as <code>MatousekScramble</code> or <code>OwenScramble</code> also work but require additional parameters (<code>base</code>, <code>pad</code>).</p>
+<p>Sobol estimators compare model runs on two base matrices, A and B, and on cross-matrices AB_i that take input <span class="math inline">\(i\)</span> from B and every other input from A. This only works if A and B behave like <strong>independent</strong> samples: a point in A must tell us nothing about the matching point in B.</p>
+<p>The code below draws one Sobol set in twice as many dimensions (2 × 3 = 6) and splits each point’s coordinates between A and B, the standard construction for Sobol designs. Passing <code>R = Shift()</code> to <code>SobolSample</code> applies a Cranley-Patterson rotation — a uniform random shift modulo 1 — to the whole set, randomizing it while preserving its low-discrepancy spacing. By contrast, <code>generate_design_matrices</code> with <code>Shift()</code> shifts a single three-dimensional set twice, which makes B a constant offset of A. Other randomization options such as <code>MatousekScramble</code> or <code>OwenScramble</code> also work but require additional parameters (<code>base</code>, <code>pad</code>).</p>
 </div>
 </div>
 <div id="16" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">QuasiMonteCarlo</span>, <span class="bu">GlobalSensitivity</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># reserve @ year 1/2, interest rate ∈ [0.01, 0.05], prem ∈ [500, 1500]</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>L, U <span class="op">=</span> QuasiMonteCarlo.<span class="fu">generate_design_matrices</span>(</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="fl">10_000</span>,</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">1</span>, <span class="fl">0.01</span>, <span class="fl">500</span>],</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">2</span>, <span class="fl">0.05</span>, <span class="fl">1500</span>], <span class="fu">SobolSample</span>(R<span class="op">=</span><span class="fu">Shift</span>())</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="fu">gsa</span>(r1_wrt_r, <span class="fu">Sobol</span>(), L, U)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(s.S1)</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(s.ST)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>lb, ub <span class="op">=</span> [<span class="fl">1</span>, <span class="fl">0.01</span>, <span class="fl">500</span>], [<span class="fl">2</span>, <span class="fl">0.05</span>, <span class="fl">1500</span>]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># one randomized Sobol set in 2 × 3 dimensions:</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># the first three coordinates form A, the last three form B</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> QuasiMonteCarlo.<span class="fu">sample</span>(<span class="fl">10_000</span>, [lb; lb], [ub; ub], <span class="fu">SobolSample</span>(R<span class="op">=</span><span class="fu">Shift</span>()))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>A, B <span class="op">=</span> X[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">:</span>], X[<span class="fl">4</span><span class="op">:</span><span class="fl">6</span>, <span class="op">:</span>]</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="fu">gsa</span>(r1_wrt_r, <span class="fu">Sobol</span>(), A, B)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(s.S1)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(s.ST)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[0.004798287176929669, 0.27635054127013975, 0.025154600445727884]
-[0.004753850644385838, 0.2758259300429368, 0.025035407050367896]</code></pre>
+<pre><code>[0.0027845311680727205, 0.9744831391733506, 0.02442708974140872]
+[0.0029712941724923713, 0.9738077306741368, 0.02416452559007077]</code></pre>
 </div>
 </div>
-<p><code>S1</code> reports how much of the reserve variance comes from each input alone, while <code>ST</code> shows the total contribution including interaction terms. If rate and premium interact strongly, the gap <code>ST - S1</code> will be large, signaling non-linear cross-effects. Note that with small sample sizes, Sobol index estimates can occasionally fall outside the theoretical <code>[0, 1]</code> range; increasing the number of design-matrix samples improves the estimates.</p>
+<p><code>S1</code> reports how much of the reserve variance comes from each input alone, while <code>ST</code> shows the total contribution including interaction terms. If rate and premium interact strongly, the gap <code>ST - S1</code> will be large, signaling non-linear cross-effects. Here the interest rate explains about 97% of the reserve variance, the premium about 2%, and the valuation year well under 1%. <code>S1</code> and <code>ST</code> are nearly identical for every input, so interactions add almost nothing over these ranges. These indices are sampling estimates, so small differences between <code>S1</code> and <code>ST</code> (in either direction) are noise. With small sample sizes, the estimates can even fall outside the theoretical <code>[0, 1]</code> range; increasing the number of design-matrix samples improves them.</p>
 </section>
 <section id="morris-method" class="level3" data-number="28.4.4">
 <h3 data-number="28.4.4" class="anchored" data-anchor-id="morris-method"><span class="header-section-number">28.4.4</span> Morris Method</h3>
@@ -960,7 +961,7 @@ Var(Y) = \sum_{i=1}^{d}V_i + \sum_{i&lt;j}^{d}V_{ij} + ... + V_{1,2,...,d}
 EE_i = \frac{f(x_1, x_2, ...x_i + \Delta, ...x_k) - y}{\Delta}
 \]</span></p>
 <p>We calculate local sensitivity measures known as “elementary effects”, which are calculated by measuring the perturbation in the output of the model on changing one parameter.</p>
-<p>These are evaluated at various points in the input chosen such that a wide “spread” of the parameter space is explored and considered in the analysis, to provide an approximate global importance measure. The mean and variance of these elementary effects is computed. A high value of the mean implies that a parameter is important, a high variance implies that its effects are non-linear or the result of interactions with other inputs. This method does not evaluate separately the contribution from the interaction and the contribution of the parameters individually and gives the effects for each parameter which takes into consideration all the interactions and its individual contribution.</p>
+<p>These are evaluated at various points in the input chosen such that a wide “spread” of the parameter space is explored and considered in the analysis, to provide an approximate global importance measure. The mean and variance of these elementary effects are computed. A high value of the mean implies that a parameter is important, a high variance implies that its effects are non-linear or the result of interactions with other inputs. This method does not evaluate separately the contribution from the interaction and the contribution of the parameters individually and gives the effects for each parameter which takes into consideration all the interactions and its individual contribution.</p>
 <div id="18" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">GlobalSensitivity</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -969,8 +970,8 @@ EE_i = \frac{f(x_1, x_2, ...x_i + \Delta, ...x_k) - y}{\Delta}
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(m.means)</span>
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(m.variances)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[0.0 -1.181433641636359e6 -7.536639263777053]
-[0.0 3.393372961140268e11 0.2604255120702842]</code></pre>
+<pre><code>[0.0 -1.388807577077647e6 -7.590906390922413]
+[0.0 1.2210586254234047e11 0.1755311566886183]</code></pre>
 </div>
 </div>
 <p>From the means it can be observed which variables are more important, and the variances imply higher degree of nonlinearity or interactions with other variables.</p>
@@ -990,11 +991,11 @@ x_i(s) = G_i(\sin(\omega_i s))
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(fast.S1)</span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(fast.ST)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[0.0026037460275380006 0.9674213203118543 0.024038865824719875]
-[0.0030259977858033693 0.9722132614446877 0.029092615860010773]</code></pre>
+<pre><code>[0.00260536444934494 0.968932023420384 0.023890944292926403]
+[0.0030276189700749745 0.9736988260120897 0.02891030270498829]</code></pre>
 </div>
 </div>
-<p>Interpretation mirrors Sobol: <code>S1</code> is the main effect and <code>ST</code> the total effect. Differences between Sobol and FAST estimates mostly reflect Monte Carlo noise; agreement across both methods boosts confidence in your ranking.</p>
+<p>Interpretation mirrors Sobol: <code>S1</code> is the main effect and <code>ST</code> the total effect. The FAST estimates land close to the Sobol ones and give the same ranking: the interest rate first by a wide margin, then the premium, then the valuation year. The small remaining gaps, such as FAST’s somewhat higher total effect for the premium, come mostly from the approximations built into FAST rather than from sampling noise; agreement across both methods boosts confidence in your ranking.</p>
 </section>
 <section id="automatic-differentiation" class="level3" data-number="28.4.6">
 <h3 data-number="28.4.6" class="anchored" data-anchor-id="automatic-differentiation"><span class="header-section-number">28.4.6</span> Automatic Differentiation</h3>

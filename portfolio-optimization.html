@@ -927,7 +927,13 @@ Portfolio standard deviation optimized under RBC = 0.3162</code></pre>
 \Big( (\tau \Sigma)^{-1} \mu + P^{T} \Omega^{-1} Q \Big)
 \end{aligned}
 \]</span></p>
-<p><span class="math inline">\(\mu\)</span> = prior (implied) returns from the market equilibrium. <span class="math inline">\(P\)</span> = matrix encoding which assets your views are on. <span class="math inline">\(Q\)</span> = your views (expected returns for specific portfolios). <span class="math inline">\(\Omega\)</span> = uncertainty (covariance) of your views. <span class="math inline">\(\tau\)</span> = scaling factor for the prior covariance (usually small, like 0.025).</p>
+<ul>
+<li><span class="math inline">\(\mu\)</span> = prior (implied) returns from the market equilibrium.</li>
+<li><span class="math inline">\(P\)</span> = matrix encoding which assets your views are on.</li>
+<li><span class="math inline">\(Q\)</span> = your views (expected returns for specific portfolios).</li>
+<li><span class="math inline">\(\Omega\)</span> = uncertainty (covariance) of your views.</li>
+<li><span class="math inline">\(\tau\)</span> = scaling factor for the prior covariance (usually small, like 0.025).</li>
+</ul>
 <div id="12" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">JuMP</span>, <span class="bu">Ipopt</span>, <span class="bu">LinearAlgebra</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1034,7 +1040,7 @@ Asset 3: 0.3769
 RC share 3: 0.3333</code></pre>
 </div>
 </div>
-<p>Each asset contributes one third of total portfolio variance at the optimum, a hallmark of risk parity construction. Compared with the minimum-variance allocation, the solution spreads weight more evenly because it penalizes large disparities in marginal risk contributions.</p>
+<p>Each asset contributes one third of total portfolio variance at the optimum, a hallmark of risk parity construction. Compared with the minimum-variance allocation, the solution spreads weight more evenly because it penalizes large disparities in risk contributions.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1205,9 +1211,9 @@ Portfolio standard deviation under robust optimization = 0.2427</code></pre>
 <h2 data-number="27.5" class="anchored" data-anchor-id="key-takeaways"><span class="header-section-number">27.5</span> Key Takeaways</h2>
 <ul>
 <li>Always start with clean inputs: align expected returns, covariances, and capital charges to the same horizon and currency before optimizing.</li>
-<li>Quadratic programs (mean-variance, risk parity, Black-Litterman) are convex and deterministic; use them to benchmark more exotic heuristics.</li>
+<li>Quadratic programs (mean-variance, Black-Litterman) are convex and deterministic; use them to benchmark more exotic heuristics.</li>
 <li>Adjust expected returns for regulatory or internal capital costs when comparing portfolios with very different risk profiles.</li>
-<li>Non-linear objectives (Sharpe, robust formulations) often require interior-point solvers; provide good initial guesses and check convergence diagnostics.</li>
+<li>Non-linear objectives (Sharpe, risk parity, robust formulations) often require interior-point solvers; provide good initial guesses and check convergence diagnostics.</li>
 <li>Communicate results via efficient frontier plots and side-by-side weight tables so stakeholders understand why recommendations differ.</li>
 </ul>
 </section>
@@ -1227,7 +1233,7 @@ Portfolio standard deviation under robust optimization = 0.2427</code></pre>
 <h3 data-number="27.6.2" class="anchored" data-anchor-id="large-number-of-assets"><span class="header-section-number">27.6.2</span> Large number of assets</h3>
 <p>In portfolio optimization, a penalty factor for a large volume of assets typically refers to a mechanism or adjustment applied to the optimization process to mitigate the potential biases or challenges that arise when dealing with a large number of assets. This concept is particularly relevant in the context of mean-variance optimization and other optimization frameworks where computational efficiency and practical portfolio management considerations come into play. Too many assets may have the following issues.</p>
 <ul>
-<li><p>Dimensionality. As the number of assets (or dimensions) increases in a portfolio, traditional optimization methods may become computationally intensive or prone to overfitting. This is because the complexity of the optimization problem grows exponentially with the number of assets.</p></li>
+<li><p>Dimensionality. As the number of assets (or dimensions) increases in a portfolio, traditional optimization methods may become computationally intensive or prone to overfitting. This is because the number of covariance entries to estimate grows quadratically with the number of assets.</p></li>
 <li><p>Sparsity and concentration. In practice, not all assets may contribute equally to portfolio performance. Some assets may have negligible impact on the overall portfolio characteristics (such as risk or return) due to low weights or correlations with other assets.</p></li>
 <li><p>Penalizing excessive complexity. A penalty factor can be introduced to penalize portfolios that overly diversify or allocate small weights to a large number of assets. This encourages the optimization process to focus on more significant assets or reduce the complexity of the portfolio structure.</p></li>
 </ul>

@@ -750,7 +750,7 @@ window.Quarto = {
 \]</span></p>
 <p>Where</p>
 <p><span class="math display">\[
-\text{Discount Factor}_t = \prod^t{\frac{1}{1+\text{Discount Rate}_i}}
+\text{Discount Factor}_t = \prod_{i=1}^t{\frac{1}{1+\text{Discount Rate}_i}}
 \]</span></p>
 <div id="4" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-1"><pre class="sourceCode julia code-annotation-code code-with-copy code-annotated"><code class="sourceCode julia"><span id="annotated-cell-1-1"><a href="#annotated-cell-1-1" aria-hidden="true" tabindex="-1"></a>cf_bond <span class="op">=</span> [<span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">110</span>];</span>
@@ -786,7 +786,7 @@ window.Quarto = {
 <dl class="code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-2" data-code-lines="2,3" data-code-annotation="1">Declare variables to keep track of the discount rate and running total for the present value <code>pv</code></span>
+<span data-code-cell="annotated-cell-2" data-code-lines="2,3" data-code-annotation="1">Declare variables to keep track of the discount factor and running total for the present value <code>pv</code></span>
 </dd>
 <dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
 <dd>
@@ -794,7 +794,7 @@ window.Quarto = {
 </dd>
 <dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
 <dd>
-<span data-code-cell="annotated-cell-2" data-code-lines="7" data-code-annotation="3">At each step of the loop, look up (via index <code>i</code>), update the discount factor to account for the prevailing rate, and add the discounted cashflow to the running total present value.</span>
+<span data-code-cell="annotated-cell-2" data-code-lines="7" data-code-annotation="3">At each step of the loop, look up the rate and cashflow (via index <code>i</code>), update the discount factor to account for the prevailing rate, and add the discounted cashflow to the running total present value.</span>
 </dd>
 </dl>
 </div>
@@ -830,7 +830,7 @@ window.Quarto = {
 <div class="callout-body-container callout-body">
 <p>Lazy evaluation: the call <code>eachindex(cf_bond)</code> returns an efficient iterator over valid indices (e.g., <code>Base.OneTo(5)</code> for a <code>Vector</code>). Iterators represent sequences without allocating per-element containers. You can traverse them directly, or materialize them if needed with <code>collect</code>.</p>
 <p>An analogy is that we can write the “set of all numbers from 1 to 100” without writing out each of the 100 numbers, but we are referring to the same thing. In practice, this means we can iterate over scenario paths, coupon dates, or bucketized tenors without allocating temporary arrays, which keeps the garbage collector quiet during valuation runs.</p>
-<p>An example of operating on a lazy iterator, is that we could find the largest index:</p>
+<p>An example of operating on a lazy iterator is that we could find the largest index:</p>
 <div id="10" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">maximum</span>(<span class="fu">eachindex</span>(cf_bond)) <span class="co"># operates without materializing all the indices</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
@@ -1119,8 +1119,8 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>For <code>accumulate</code> and <code>reduce</code>, an important, optional value is the <code>init</code> (an optional keyword argument), which is the initial value to start the accumulation or reduction. For common operations this <strong>identity element</strong> is already predefined. For example, for <code>+</code> the identity is <code>0</code> while for <code>*</code> it is <code>1</code>. The identity element <span class="math inline">\(e\)</span> is the one where for a given binary operation <span class="math inline">\(\bigodot\)</span>, that <span class="math inline">\(x \bigodot e = x\)</span>.</p>
-<p>Another example is string concatenation. In Julia, two strings are concatenated with <code>*</code> (like in mathematics, <span class="math inline">\(a * b\)</span> is also written as <span class="math inline">\(ab\)</span>). The identity element for strings where the binary operation <span class="math inline">\(\bigodot = *\)</span> is <code>""</code>. For example:</p>
+<p>For <code>accumulate</code> and <code>reduce</code>, an important, optional value is the <code>init</code> (an optional keyword argument), which is the initial value to start the accumulation or reduction. For common operations this <strong>identity element</strong> is already predefined. For example, for <code>+</code> the identity is <code>0</code> while for <code>*</code> it is <code>1</code>. The identity element <span class="math inline">\(e\)</span> is the one where, for a given binary operation <span class="math inline">\(\odot\)</span>, <span class="math inline">\(x \odot e = e \odot x = x\)</span>.</p>
+<p>Another example is string concatenation. In Julia, two strings are concatenated with <code>*</code> (like in mathematics, <span class="math inline">\(a * b\)</span> is also written as <span class="math inline">\(ab\)</span>). The identity element for strings where the binary operation <span class="math inline">\(\odot = *\)</span> is <code>""</code>. For example:</p>
 <div id="30" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">accumulate</span>(<span class="op">*</span>, [<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>], init<span class="op">=</span><span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
@@ -1130,7 +1130,7 @@ Note
  "abc"</code></pre>
 </div>
 </div>
-<p><em>This is a taste of a branch of mathematics known as Category Theory, a very rich subject but largely beyond the immediate scope of this book. The category theoretical term for sets of elements that work with the binary operator and identity elements as described above is a <strong>monoid</strong>. There will not be a quiz on this trivia.</em></p>
+<p><em>This is a taste of a branch of mathematics known as Category Theory, a very rich subject but largely beyond the immediate scope of this book. The category theoretical term for sets of elements that work with an associative binary operator and identity elements as described above is a <strong>monoid</strong>. There will not be a quiz on this trivia.</em></p>
 </div>
 </div>
 </section>
@@ -1197,7 +1197,7 @@ Figure&nbsp;6.3: A diagram showing how <code>reduce</code> applies the given ope
 <li>This functional approach is more concise.</li>
 <li>The functions used are more descriptive and obvious (once familiar with them, of course!).</li>
 <li>There is no state that the user/programmer keeps track of.</li>
-<li>The compiler is able to potentially optimize the code, as it can deduce that certain operations are associative.</li>
+<li>The compiler is able to potentially optimize the code, as it can assume that the reduction operation is associative.</li>
 </ul>
 <p>This completes the example of using a functional approach to determine the present value of bond cashflows.</p>
 </section>
@@ -1246,7 +1246,7 @@ Figure&nbsp;6.3: A diagram showing how <code>reduce</code> applies the given ope
 <h3 data-number="6.4.6" class="anchored" data-anchor-id="more-tips-on-functional-styles"><span class="header-section-number">6.4.6</span> More Tips on Functional Styles</h3>
 <section id="do-syntax-for-function-arguments" class="level4" data-number="6.4.6.1">
 <h4 data-number="6.4.6.1" class="anchored" data-anchor-id="do-syntax-for-function-arguments"><span class="header-section-number">6.4.6.1</span> <code>do</code> Syntax for Function Arguments</h4>
-<p>In more complex situations such as with multiple collections or multi-line logic, there is a clearer syntax that is often used. <code>do</code> is a reserved keyword in Julia that creates an anonymous function and passes it as the first argument to a function like <code>map</code>. For example, this (terrible) code which decides if a number is prime. The anonymous function requires a <code>begin</code> block since the logic of the function is extended into multiple lines.</p>
+<p>In more complex situations such as with multiple collections or multi-line logic, there is a clearer syntax that is often used. <code>do</code> is a reserved keyword in Julia that creates an anonymous function and passes it as the first argument to a function like <code>map</code>. For example, consider this (terrible) code which decides if a number is prime. The anonymous function requires a <code>begin</code> block since the logic of the function is extended into multiple lines.</p>
 <div id="46" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">map</span>(x <span class="op">-&gt;</span> <span class="cf">begin</span></span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> x <span class="op">==</span> <span class="fl">1</span></span>
@@ -1476,7 +1476,7 @@ F(n-1) + F(n-2), &amp; \text{if } n &gt; 1
 </dd>
 <dt data-target-cell="annotated-cell-23" data-target-annotation="3">3</dt>
 <dd>
-<span data-code-cell="annotated-cell-23" data-code-lines="6" data-code-annotation="3">Take the prior accumulated value and add the first value in the given cashflows.</span>
+<span data-code-cell="annotated-cell-23" data-code-lines="6" data-code-annotation="3">Take the prior accumulated value and add the discounted first value in the given cashflows.</span>
 </dd>
 <dt data-target-cell="annotated-cell-23" data-target-annotation="4">4</dt>
 <dd>
