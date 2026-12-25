@@ -17,6 +17,17 @@
 
 `quarto render` will render the book to HTML and PDF in the `_book` directory.
 
+#### Print editions
+
+`_scripts/build-print.sh` builds the interior PDFs for both print editions and checks each one against its cover:
+
+| Edition | Profile | Interior | Cover |
+|---|---|---|---|
+| Regular | `_quarto-regular.yml` (default) | `_print/Modern-Financial-Modeling.pdf` | `images/cover-executive.pdf` |
+| Deluxe ("Special Edition") | `_quarto-deluxe.yml` | `_print/Modern-Financial-Modeling-Special-Edition.pdf` | `images/cover-executive-se.pdf` |
+
+The ISBN and edition label live in the two profile files. The rest of the PDF copyright page is shared, in `_copyright-page.tex`. (`copyright.qmd` is only used for the website.) Before a new print run, update the printing statement in `_copyright-page.tex` and check the cover spine width against the new page count.
+
 
 ## Code Environments
 
