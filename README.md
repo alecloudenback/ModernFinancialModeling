@@ -30,6 +30,8 @@ The ISBN and edition label live in the two profile files. The rest of the PDF co
 
 #### Releasing a new version
 
+A release that goes to print as an updated printing gets a minor version bump (v1.1.0, v1.2.0, …).
+
 1. Merge everything for the release into `main`, then `git switch main && git pull`.
 2. Run `_scripts/release.sh vX.Y.Z`. It refuses to run unless `main` is clean and matches GitHub. It tags `main`, builds both print PDFs, checks them against their covers and the new version, pushes the tag, and creates the GitHub release with generated notes and both PDFs attached.
 3. Publish the site from the same commit: `QUARTO_PYTHON=$PWD/.venv/bin/python JULIAUP_CHANNEL=1.12 quarto render`, then `quarto publish gh-pages --no-render`.
