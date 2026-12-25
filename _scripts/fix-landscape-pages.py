@@ -10,7 +10,9 @@ which some publishers don't accept. This script detects landscape pages
 (width > height) and rotates them 90 degrees clockwise.
 """
 
+import os
 from pathlib import Path
+
 import pikepdf
 
 
@@ -50,17 +52,18 @@ def fix_landscape_pages(pdf_path: Path) -> None:
 
 
 def main():
-    # Find PDF files in _book directory
-    book_dir = Path("_book")
+    # Quarto sets QUARTO_PROJECT_OUTPUT_DIR for post-render scripts; it differs
+    # from _book when building the print editions.
+    book_dir = Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_book"))
 
     if not book_dir.exists():
-        print("_book directory not found")
+        print(f"{book_dir} directory not found")
         return
 
     pdf_files = list(book_dir.glob("*.pdf"))
 
     if not pdf_files:
-        print("No PDF files found in _book/")
+        print(f"No PDF files found in {book_dir}/")
         return
 
     for pdf_path in pdf_files:
