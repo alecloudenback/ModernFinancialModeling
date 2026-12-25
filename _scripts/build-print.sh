@@ -15,10 +15,11 @@ build() { # profile, output name
 }
 
 check() { # interior, cover
-  local front cover isbn barcode label=no cover_label=no
-  front=$(pdftotext -l 4 -layout "$1" -)
+  local front cover isbn barcode source label=no cover_label=no
+  front=$(pdftotext -l 4 "$1" - | tr '\n' ' ')
   cover=$(pdftotext -layout "$2" -)
   isbn=$(grep -oE 'ISBN [0-9-]+' <<<"$front" | tr -cd '0-9\n' || true)
+  source=$(grep -oE 'produced from (version [0-9.]+|commit [0-9a-f]+( plus uncommitted changes)?)' <<<"$front" || true)
   barcode=$(grep -oE '9 +78[0-9]{4} +[0-9]{6}' <<<"$cover" | tr -d ' ' || true)
   if grep -q 'Special Edition' <<<"$front"; then label=yes; fi
   if grep -q 'Special Edition' <<<"$cover"; then cover_label=yes; fi
@@ -29,7 +30,7 @@ check() { # interior, cover
     echo "  Special Edition label: interior $label, cover $cover_label" >&2
     return 1
   fi
-  echo "OK $1: ISBN $isbn, Special Edition label: $label, $(pdfinfo "$1" | awk '/^Pages/{print $2}') pages"
+  echo "OK $1: ISBN $isbn, Special Edition label: $label, $(pdfinfo "$1" | awk '/^Pages/{print $2}') pages, ${source:-no source version found}"
 }
 
 if [[ "${1:-}" != "--check" ]]; then

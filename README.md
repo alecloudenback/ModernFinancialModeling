@@ -26,7 +26,14 @@
 | Regular | `_quarto-regular.yml` (default) | `_print/Modern-Financial-Modeling.pdf` | `images/cover-executive.pdf` |
 | Deluxe ("Special Edition") | `_quarto-deluxe.yml` | `_print/Modern-Financial-Modeling-Special-Edition.pdf` | `images/cover-executive-se.pdf` |
 
-The ISBN and edition label live in the two profile files. The rest of the PDF copyright page is shared, in `_copyright-page.tex`. (`copyright.qmd` is only used for the website.) Before a new print run, update the printing statement in `_copyright-page.tex` and check the cover spine width against the new page count.
+The ISBN and edition label live in the two profile files. The rest of the PDF copyright page is shared, in `_copyright-page.tex`. (`copyright.qmd` is only used for the website.) The copyright page names the version it was built from (`_extensions/source-version.lua` reads it from git), so no text needs a version bump.
+
+#### Releasing a new version
+
+1. Merge everything for the release into `main`, then `git switch main && git pull`.
+2. Run `_scripts/release.sh vX.Y.Z`. It refuses to run unless `main` is clean and matches GitHub. It tags `main`, builds both print PDFs, checks them against their covers and the new version, pushes the tag, and creates the GitHub release with generated notes and both PDFs attached.
+3. Publish the site from the same commit: `QUARTO_PYTHON=$PWD/.venv/bin/python JULIAUP_CHANNEL=1.12 quarto render`, then `quarto publish gh-pages --no-render`.
+4. For a new print run, upload the two `_print/` PDFs to their Lulu listings, and check that each cover's spine width still fits the page count.
 
 
 ## Code Environments
